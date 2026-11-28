@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>timbal.dev — 12-Week Data Engineering Roadmap & Study Notes</title>
+  <meta name="description" content="Production-grade 12-week Data Engineering study notes, architecture diagrams, interview guides, timetable, and job search operating system." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 11h14M16 11v12M11 23h10' stroke='white' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (Astro Starlight / MkDocs Material inspired)
+       ========================================================================== */
+    :root {
+      --bg: #0b0e14;
+      --bg-elevated: #111622;
+      --surface: #151b2b;
+      --surface-hover: #1c2438;
+      --border: #242e44;
+      --border-strong: #33415f;
+      --text: #e6edf7;
+      --text-secondary: #a3b3cc;
+      --text-muted: #70829e;
+      --accent: #818cf8;
+      --accent-strong: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --code-bg: #0d111a;
+      --code-header: #131926;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --topbar-h: 62px;
+      --sidebar-w: 276px;
+      --toc-w: 244px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-strong: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --cyan: #0891b2;
+      --cyan-soft: rgba(8, 145, 178, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.1);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.15em 0.42em;
+      border-radius: 5px;
+    }
+    pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       STICKY TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1rem;
+      gap: 0.75rem;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      width: 38px; height: 38px;
+      align-items: center; justify-content: center;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.55rem;
+      color: var(--text); font-weight: 750; font-size: 1.05rem;
+      letter-spacing: -0.02em; text-decoration: none !important;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-strong), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-family: var(--font-mono); font-size: 0.9rem;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+    }
+    .brand-badge {
+      font-size: 0.68rem; font-weight: 600;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .top-tabs {
+      display: flex; align-items: center; gap: 0.25rem;
+      margin-left: 0.5rem;
+    }
+    .top-tab {
+      background: transparent; border: none;
+      color: var(--text-secondary);
+      font-size: 0.875rem; font-weight: 500;
+      padding: 0.45rem 0.75rem; border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .top-tab:hover { color: var(--text); background: var(--surface-hover); }
+    .top-tab.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+    .topbar-right { display: flex; align-items: center; gap: 0.5rem; }
+    .search-trigger {
+      display: flex; align-items: center; gap: 0.55rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      min-width: 210px;
+      transition: border-color 0.15s ease;
+    }
+    .search-trigger:hover { border-color: var(--accent); color: var(--text); }
+    .search-kbd {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-cta {
+      background: linear-gradient(135deg, var(--accent-strong), #4f46e5);
+      color: #fff; border: none;
+      padding: 0.46rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
+
+    /* ==========================================================================
+       3-COLUMN DOCUMENTATION SHELL
+       ========================================================================== */
+    .shell {
+      display: flex;
+      padding-top: var(--topbar-h);
+      min-height: 100vh;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      bottom: 0;
+      left: max(0px, calc((100vw - 1580px) / 2));
+      width: var(--sidebar-w);
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1rem 0.75rem 2.5rem;
+      z-index: 80;
+      transition: transform 0.22s ease;
+    }
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    .nav-group { margin-bottom: 1.15rem; }
+    .nav-group-header {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; background: transparent; border: none;
+      color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 0.35rem 0.6rem;
+      border-radius: var(--radius-sm);
+    }
+    .nav-group-header:hover { color: var(--text-secondary); }
+    .nav-group-items { display: flex; flex-direction: column; gap: 2px; margin-top: 0.25rem; }
+    .nav-group.collapsed .nav-group-items { display: none; }
+    .nav-group.collapsed .chevron { transform: rotate(-90deg); }
+    .chevron { transition: transform 0.15s ease; }
+
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      width: 100%; text-align: left;
+      background: transparent; border: none;
+      color: var(--text-secondary);
+      font-size: 0.84rem; font-weight: 500;
+      padding: 0.46rem 0.65rem;
+      border-radius: var(--radius-sm);
+      transition: all 0.13s ease;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+    .nav-item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .week-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-muted); flex-shrink: 0;
+    }
+    .nav-item.active .week-pill {
+      background: var(--accent-strong); border-color: var(--accent-strong); color: #fff;
+    }
+    .done-dot {
+      width: 16px; height: 16px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; flex-shrink: 0;
+    }
+    .done-dot.complete { background: var(--green-soft); color: var(--green); }
+    .done-dot.partial { background: var(--amber-soft); color: var(--amber); font-size: 0.6rem; font-family: var(--font-mono); width: auto; padding: 0 5px; }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      margin-right: var(--toc-w);
+      padding: 2rem 2.5rem 4rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Right TOC Sidebar */
+    .toc-sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      bottom: 0;
+      right: max(0px, calc((100vw - 1580px) / 2));
+      width: var(--toc-w);
+      padding: 1.5rem 1rem 2rem;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .toc-title {
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--text-muted); margin: 0 0 0.75rem;
+    }
+    .toc-list { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .toc-link {
+      display: block; font-size: 0.8rem; color: var(--text-secondary);
+      padding: 0.22rem 0.5rem; border-left: 2px solid transparent;
+      transition: all 0.14s ease; text-decoration: none !important;
+    }
+    .toc-link:hover, .toc-link.active {
+      color: var(--accent); border-left-color: var(--accent);
+      background: var(--accent-soft); border-radius: 0 5px 5px 0;
+    }
+    .toc-widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .toc-widget h4 { margin: 0 0 0.45rem; font-size: 0.82rem; color: var(--text); }
+    .toc-widget p { margin: 0 0 0.65rem; font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; }
+
+    /* ==========================================================================
+       TYPOGRAPHY, CARDS, BADGES & COMPONENTS
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-strong) 14%, var(--surface)), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--cyan); background: var(--cyan-soft);
+      padding: 0.28rem 0.7rem; border-radius: 999px; margin-bottom: 0.9rem;
+    }
+    h1.page-title {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+      line-height: 1.2; letter-spacing: -0.025em;
+    }
+    .page-subtitle {
+      margin: 0 0 1.25rem;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 72ch;
+    }
+    h2.section-heading {
+      margin: 2.25rem 0 0.85rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.32rem;
+      letter-spacing: -0.015em;
+      display: flex; align-items: center; gap: 0.55rem;
+      scroll-margin-top: calc(var(--topbar-h) + 18px);
+    }
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    h3.sub-heading {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem; color: var(--text);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-clickable {
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+    }
+    .card-clickable:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout.tip { border-left-color: var(--green); background: var(--green-soft); }
+    .callout-title { font-weight: 700; margin-bottom: 0.25rem; display: block; color: var(--text); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.74rem; font-weight: 600;
+      padding: 0.2rem 0.58rem; border-radius: 999px;
+      background: var(--surface-hover); color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .badge.indigo { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge.green { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .badge.cyan { background: var(--cyan-soft); color: var(--cyan); border-color: transparent; }
+    .badge.rose { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      width: 100%; height: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-strong), var(--cyan));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%; overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin: 1rem 0;
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 0.72rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-elevated);
+      font-size: 0.76rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: color-mix(in srgb, var(--surface-hover) 55%, transparent); }
+
+    /* Code Blocks */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 1.1rem 0;
+    }
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.5rem 0.9rem;
+      background: var(--code-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.76rem; color: #94a3b8;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      padding: 0.22rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.73rem; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+    .copy-btn.copied { background: #059669; border-color: #059669; color: #fff; }
+    .code-block pre {
+      margin: 0; padding: 1rem 1.1rem;
+      overflow-x: auto;
+    }
+    /* Lightweight syntax coloring */
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-str { color: #86efac; }
+    .tok-com { color: #64748b; font-style: italic; }
+    .tok-num { color: #fbbf24; }
+    .tok-fn { color: #38bdf8; }
+
+    /* Architecture Diagram Box */
+    .diagram-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin: 1.15rem 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      font-size: 0.78rem; color: var(--text-muted);
+      text-align: center; margin-top: 0.65rem;
+    }
+    .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+    /* Interview Accordion Cards */
+    .qa-list { display: flex; flex-direction: column; gap: 0.65rem; margin: 1rem 0; }
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .qa-card.open { border-color: var(--accent); }
+    .qa-q {
+      width: 100%; text-align: left;
+      background: transparent; border: none;
+      color: var(--text);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.94rem; font-weight: 600;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem;
+      line-height: 1.45;
+    }
+    .qa-q:hover { background: var(--surface-hover); }
+    .qa-icon {
+      color: var(--accent); font-family: var(--font-mono); font-weight: 700;
+      font-size: 1.1rem; flex-shrink: 0; transition: transform 0.18s ease;
+    }
+    .qa-card.open .qa-icon { transform: rotate(45deg); }
+    .qa-a {
+      display: none;
+      padding: 0 1.1rem 1rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+    .qa-card.open .qa-a { display: block; }
+
+    /* Interactive Checklist (Definition of Done) */
+    .dod-list { display: flex; flex-direction: column; gap: 0.55rem; margin: 0.9rem 0; }
+    .dod-item {
+      display: flex; align-items: flex-start; gap: 0.7rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .dod-item:hover { background: var(--surface-hover); }
+    .dod-item.checked { border-color: color-mix(in srgb, var(--green) 45%, var(--border)); background: color-mix(in srgb, var(--green-soft) 45%, var(--surface)); }
+    .dod-item input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 2px;
+      accent-color: var(--green); flex-shrink: 0; cursor: pointer;
+    }
+    .dod-item.checked span { text-decoration: line-through; color: var(--text-muted); }
+
+    /* Pitfalls Grid */
+    .pitfall-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+    }
+    .pitfall-tag {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--amber); margin-bottom: 0.35rem;
+    }
+    .pitfall-card p { margin: 0; font-size: 0.87rem; color: var(--text-secondary); }
+
+    /* Newsletter Section */
+    .newsletter-box {
+      margin-top: 2.5rem;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-strong) 18%, var(--surface)), color-mix(in srgb, var(--cyan) 10%, var(--surface)));
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem;
+    }
+    .newsletter-form { display: flex; gap: 0.5rem; flex-wrap: wrap; flex: 1; min-width: 260px; max-width: 440px; }
+    .input {
+      flex: 1; min-width: 180px;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--accent); }
+
+    /* Prev / Next Week Navigation */
+    .pager {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+      margin-top: 2.25rem; padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .pager-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.9rem 1.1rem;
+      text-align: left; color: var(--text); transition: border-color 0.15s ease;
+    }
+    .pager-btn:hover { border-color: var(--accent); }
+    .pager-btn.next { text-align: right; }
+    .pager-label { font-size: 0.74rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem; }
+    .pager-title { font-weight: 650; font-size: 0.93rem; color: var(--accent); }
+
+    /* Modals (Search & Book 1:1) */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 8vh 1rem 2rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 620px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      max-height: 82vh;
+      display: flex; flex-direction: column;
+    }
+    .modal-header {
+      padding: 0.95rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .modal-body { padding: 1.15rem; overflow-y: auto; }
+    .search-input-lg {
+      width: 100%; border: none; background: transparent;
+      color: var(--text); font-size: 1rem; font-family: inherit;
+      outline: none;
+    }
+    .search-result-item {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem; margin-bottom: 0.35rem;
+      color: var(--text); display: block;
+    }
+    .search-result-item:hover { background: var(--surface-hover); border-color: var(--accent); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 1.25rem; right: 1.25rem;
+      background: var(--bg-elevated); color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 0.7rem 1.1rem; border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.86rem; font-weight: 500;
+      z-index: 300;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Toggle Pills */
+    .segmented {
+      display: inline-flex; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 3px; gap: 3px;
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 0.42rem 0.85rem; border-radius: 7px; font-size: 0.83rem; font-weight: 600;
+    }
+    .seg-btn.active { background: var(--accent-strong); color: #fff; }
+
+    /* Mobile Sidebar Backdrop */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.55); z-index: 75;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1200px) {
+      .toc-sidebar { display: none; }
+      .main-content { margin-right: 0; padding: 1.75rem 1.75rem 3.5rem; }
+    }
+    @media (max-width: 920px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .top-tabs { display: none; }
+      .search-trigger { min-width: auto; padding: 0.42rem 0.6rem; }
+      .search-trigger .search-text, .search-kbd { display: none; }
+      .sidebar { transform: translateX(-100%); left: 0; width: 285px; }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+      .main-content { margin-left: 0; padding: 1.35rem 1rem 3rem; }
+      .grid-2, .grid-3, .grid-4, .pager { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       STICKY TOP NAVIGATION BAR
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#home" class="brand" onclick="navigate('home'); return false;">
+        <span class="brand-icon">t.</span>
+        <span>timbal.dev</span>
+        <span class="brand-badge">DE Roadmap</span>
+      </a>
+      <nav class="top-tabs" aria-label="Primary sections">
+        <button class="top-tab" data-tab="home" onclick="navigate('home')">Roadmap</button>
+        <button class="top-tab" data-tab="notes" onclick="navigate('week-1')">Study Notes</button>
+        <button class="top-tab" data-tab="timetable" onclick="navigate('timetable')">Timetable &amp; Job OS</button>
+        <button class="top-tab" data-tab="interview-hub" onclick="navigate('interview-hub')">Interview Corner</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button class="search-trigger" id="openSearchBtn" aria-label="Search documentation">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="search-text">Search 12 weeks, Q&amp;As...</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+      <button class="btn-cta" id="openBookingBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Book 1:1</span>
+      </button>
+      <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Dark/Light Theme" title="Toggle theme">
+        <svg id="themeIconSun" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- ======================================================================
+       MAIN 3-COLUMN LAYOUT
+       ====================================================================== -->
+  <div class="shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Course navigation">
+      <!-- Rendered dynamically by JS -->
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main class="main-content" id="contentArea">
+      <!-- Rendered dynamically by JS -->
+    </main>
+
+    <!-- Right On-This-Page & Progress Sidebar -->
+    <aside class="toc-sidebar" id="tocSidebar" aria-label="On this page">
+      <div class="toc-title">On This Page</div>
+      <ul class="toc-list" id="tocList"></ul>
+
+      <div class="toc-widget">
+        <h4>Overall Progress</h4>
+        <p id="tocProgressText">0 of 36 milestones completed</p>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="tocProgressFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="toc-widget">
+        <h4>Weekly Dispatch</h4>
+        <p>Architecture deep-dives &amp; SQL/Spark interview drills every Sunday.</p>
+        <button class="btn-secondary" style="width:100%; justify-content:center;" onclick="scrollToNewsletter()">Subscribe Free</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================================
+       GLOBAL SEARCH MODAL (Ctrl+K / Cmd+K)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Global search">
+    <div class="modal">
+      <div class="modal-header">
+        <svg width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" class="search-input-lg" id="searchInput" placeholder="Search SQL window functions, Spark skew, Airflow 3, Kafka ISR..." autocomplete="off" />
+        <button class="icon-btn" onclick="closeSearchModal()" aria-label="Close search">✕</button>
+      </div>
+      <div class="modal-body" id="searchResults">
+        <p style="color:var(--text-muted); font-size:0.86rem; margin:0;">Type a keyword to search across all 12 weeks, topics, and interview Q&amp;As.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BOOK 1:1 CALL MODAL (Ready for Topmate / Cal.com embed)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-label="Book a 1:1 session">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:1.05rem;">Book a 1:1 Data Engineering Session</strong>
+          <div style="font-size:0.78rem; color:var(--text-muted);">Resume review, mock system design, or career roadmap</div>
+        </div>
+        <button class="icon-btn" onclick="closeBookingModal()" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2" style="margin-bottom:1rem;">
+          <div class="card">
+            <span class="badge indigo">30 Mins</span>
+            <h4 style="margin:0.55rem 0 0.3rem;">Resume &amp; Portfolio Audit</h4>
+            <p style="font-size:0.83rem; color:var(--text-secondary); margin:0 0 0.75rem;">Line-by-line review of your DE resume, GitHub capstone, and LinkedIn positioning.</p>
+            <button class="btn-cta" style="width:100%; justify-content:center;" onclick="selectBookingSlot('Resume & Portfolio Audit (30 min)')">Select Slot</button>
+          </div>
+          <div class="card">
+            <span class="badge cyan">60 Mins</span>
+            <h4 style="margin:0.55rem 0 0.3rem;">Mock System Design / SQL</h4>
+            <p style="font-size:0.83rem; color:var(--text-secondary); margin:0 0 0.75rem;">Realistic Senior DE interview covering batch/streaming architecture + written feedback.</p>
+            <button class="btn-cta" style="width:100%; justify-content:center;" onclick="selectBookingSlot('Mock System Design Interview (60 min)')">Select Slot</button>
+          </div>
+        </div>
+        <div class="callout tip" style="margin-bottom:0;">
+          <span class="callout-title">Embed Ready (Topmate / Cal.com)</span>
+          Replace the button handlers with your live <code>topmate.io/yourhandle</code> or <code>cal.com/timbal</code> link, or drop in a Cal.com inline iframe right here. Contact: <code>hello@timbal.dev</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       APPLICATION DATA & LOGIC (100% SELF-CONTAINED)
+       ====================================================================== -->
+  <script>
+    /* ========================================================================
+       1. COMPREHENSIVE 12-WEEK CURRICULUM DATA
+       ======================================================================== */
+    const WEEKS_DATA = [
+      /* ---------------------------- WEEK 1 ---------------------------- */
+      {
+        id: 'week-1', num: 1, month: 1,
+        shortTitle: 'SQL & Query Optimization',
+        title: 'Week 1 — SQL & Query Optimization',
+        guideTitle: 'SQL Interview Patterns',
+        tagline: 'Master analytical window functions, recursive graph queries, execution plans, indexing, and anti-join semantics.',
+        problem: 'Analytical databases routinely require deduplication, rolling 7-day metrics, sessionization, hierarchical rollups, and finding missing records across billions of rows. Naive self-joins and correlated subqueries trigger O(N²) execution plans, spilling to disk and timing out in production—and failing technical screens.',
+        underTheHood: [
+          '<strong>Logical Execution Order:</strong> SQL does not execute top-to-bottom. The engine evaluates <code>FROM / JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>WINDOW</code> → <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>LIMIT</code>. This explains why you cannot filter a window function directly in <code>WHERE</code> (use a CTE or <code>QUALIFY</code>).',
+          '<strong>Window Frames &amp; Partitioning:</strong> Window functions sort data within each <code>PARTITION BY</code> bucket. <code>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</code> counts physical rows, whereas <code>RANGE</code> groups peer ties by value (e.g., 7 calendar days even with gaps).',
+          '<strong>Execution Plans (<code>EXPLAIN ANALYZE</code>):</strong> Inspect actual rows vs. estimated rows (stale statistics cause bad plans). Watch for <em>Seq Scan</em> on large filtered tables, <em>Nested Loop</em> joins exploding on high cardinality (prefer <em>Hash Join</em> or <em>Merge Join</em>), and <em>External Merge Disk</em> sorts.',
+          '<strong>B-Tree vs. BRIN Indexes &amp; Partitioning:</strong> B-Tree stores pointers for every key (ideal for high-selectivity point lookups). <strong>BRIN</strong> (Block Range Index) stores only min/max per 128-page block—tiny footprint, ideal for append-only time-series tables. Range partitioning on <code>event_date</code> enables <em>partition pruning</em> so queries skip irrelevant files entirely.',
+          '<strong>Anti-Joins &amp; Semi-Joins:</strong> Use <code>NOT EXISTS</code> (Anti-Join) instead of <code>NOT IN</code>. If the subquery in <code>NOT IN</code> returns even a single <code>NULL</code>, the entire predicate evaluates to <code>UNKNOWN</code> and returns zero rows.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#818cf8"/></marker></defs>
+            <rect x="8" y="38" width="110" height="58" rx="8" fill="#1e293b" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="63" y="63" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">1. FROM / JOIN</text>
+            <text x="63" y="80" fill="#94a3b8" font-size="9.5" text-anchor="middle">Prune partitions</text>
+            <line x1="118" y1="67" x2="144" y2="67" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr1)"/>
+            <rect x="148" y="38" width="106" height="58" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="201" y="63" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">2. WHERE</text>
+            <text x="201" y="80" fill="#94a3b8" font-size="9.5" text-anchor="middle">Index / BRIN filter</text>
+            <line x1="254" y1="67" x2="280" y2="67" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr1)"/>
+            <rect x="284" y="38" width="118" height="58" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+            <text x="343" y="63" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">3. GROUP / HAV.</text>
+            <text x="343" y="80" fill="#94a3b8" font-size="9.5" text-anchor="middle">Hash Aggregate</text>
+            <line x1="402" y1="67" x2="428" y2="67" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr1)"/>
+            <rect x="432" y="38" width="132" height="58" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="498" y="63" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">4. WINDOW / SEL.</text>
+            <text x="498" y="80" fill="#94a3b8" font-size="9.5" text-anchor="middle">RANK, LAG, Frames</text>
+            <line x1="564" y1="67" x2="590" y2="67" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr1)"/>
+            <rect x="594" y="38" width="154" height="58" rx="8" fill="#1e293b" stroke="#fb7185" stroke-width="1.5"/>
+            <text x="671" y="63" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">5. ORDER / LIMIT</text>
+            <text x="671" y="80" fill="#94a3b8" font-size="9.5" text-anchor="middle">Top-N Heap Sort</text>
+            <text x="380" y="132" fill="#94a3b8" font-size="10.5" text-anchor="middle">SQL Logical Query Evaluation Pipeline — Filter early (WHERE) before sorting/windowing</text>
+          </svg>`,
+        diagramCaption: 'Logical SQL evaluation order and where partition pruning, indexes, and window functions execute.',
+        codeTitle: 'sql/interview_patterns.sql',
+        codeLang: 'sql',
+        code: `-- 1. Rolling 7-Day Revenue & Deduplication with Window Functions
+WITH daily_rev AS (
+    SELECT
+        order_date,
+        customer_id,
+        SUM(amount_usd) AS daily_total,
+        ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn
+    FROM fact_orders
+    WHERE order_date >= CURRENT_DATE - INTERVAL '90 days'
+    GROUP BY order_date, customer_id
+)
+SELECT
+    order_date,
+    customer_id,
+    daily_total,
+    LAG(daily_total, 1, 0) OVER (PARTITION BY customer_id ORDER BY order_date) AS prev_day,
+    SUM(daily_total) OVER (
+        PARTITION BY customer_id
+        ORDER BY order_date
+        ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+    ) AS rolling_7d_rev
+FROM daily_rev;
+
+-- 2. Recursive CTE: Org Chart Hierarchy Traversal
+WITH RECURSIVE org_tree AS (
+    SELECT emp_id, manager_id, full_name, 1 AS depth, ARRAY[emp_id] AS path
+    FROM employees
+    WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.emp_id, e.manager_id, e.full_name, t.depth + 1, t.path || e.emp_id
+    FROM employees e
+    JOIN org_tree t ON e.manager_id = t.emp_id
+    WHERE NOT (e.emp_id = ANY(t.path)) -- cycle guard
+)
+SELECT * FROM org_tree ORDER BY depth, emp_id;
+
+-- 3. Safe Anti-Join (immune to NULL traps unlike NOT IN)
+SELECT c.customer_id
+FROM dim_customers c
+WHERE NOT EXISTS (
+    SELECT 1 FROM fact_orders o
+    WHERE o.customer_id = c.customer_id
+      AND o.order_date >= DATE '2026-01-01'
+);`,
+        pitfalls: [
+          { tag: 'Performance', text: 'Wrapping indexed columns in functions like WHERE YEAR(created_at) = 2026 disables index & partition pruning (non-SARGable). Rewrite as created_at >= \'2026-01-01\' AND created_at < \'2027-01-01\'.' },
+          { tag: 'Correctness (NULLs)', text: 'NOT IN returns 0 rows if any subquery value is NULL. Always prefer NOT EXISTS or LEFT JOIN ... WHERE right.key IS NULL.' },
+          { tag: 'Memory & Spill', text: 'High-cardinality DISTINCT or ORDER BY without supporting indexes causes external disk sorts. Check EXPLAIN (ANALYZE, BUFFERS) for temp written blocks.' },
+          { tag: 'Rank Ties', text: 'RANK() skips numbers after ties (1,1,3); DENSE_RANK() does not (1,1,2); ROW_NUMBER() breaks ties arbitrarily unless ORDER BY is deterministic.' }
+        ],
+        qa: [
+          { q: 'What is the difference between ROWS and RANGE in a window frame clause?', a: '<strong>ROWS</strong> defines the frame by a fixed physical offset of rows relative to the current row (e.g., <code>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</code>). <strong>RANGE</strong> defines the frame logically by value—so duplicate ORDER BY values (ties) are included together, and you can use intervals like <code>RANGE BETWEEN INTERVAL \'6 days\' PRECEDING AND CURRENT ROW</code> even when dates have gaps.' },
+          { q: 'Why did my query do a Sequential Scan even though an index exists on the filtered column?', a: 'The query planner skips an index when: (1) selectivity is low (e.g., >10–15% of the table matches), making sequential I/O cheaper than random index lookups; (2) the predicate is non-SARGable (e.g., <code>LOWER(email) = ...</code>); (3) table statistics are stale (run <code>ANALYZE</code>); or (4) implicit type casting occurs between column and literal.' },
+          { q: 'When would you choose a BRIN index over a B-Tree index?', a: 'Choose <strong>BRIN</strong> for massive, append-only tables where values correlate physically with disk order (e.g., <code>event_timestamp</code> in an immutable log table). A BRIN index can be 1000x smaller than a B-Tree while still pruning 99% of disk blocks. Use B-Tree for random point lookups, joins, and unique constraints.' },
+          { q: 'How do you prevent infinite loops in a Recursive CTE?', a: 'Track visited node IDs in an array/path column and add a guard predicate <code>WHERE NOT (child.id = ANY(tree.path))</code>, plus an optional <code>depth &lt; 20</code> hard cap. PostgreSQL 14+ also supports the native <code>CYCLE id SET is_cycle USING path</code> clause.' }
+        ],
+        exercise: 'Solve 40 medium-to-hard SQL problems (focusing on top-N per group, retention cohorts, gaps-and-islands, and running totals), run <code>EXPLAIN ANALYZE</code> on a 1M-row Postgres table with B-Tree vs. Range Partitioning, and publish your <strong>SQL Interview Patterns</strong> guide.',
+        dod: [
+          'Can explain and implement RANK, DENSE_RANK, ROW_NUMBER, LEAD/LAG, and rolling frames without assistance.',
+          'Can read EXPLAIN ANALYZE output and diagnose Seq Scans, Hash vs. Nested Loop joins, and partition pruning.',
+          'Notes and 40 solved SQL patterns are committed and live on timbal.dev.'
+        ],
+        refs: [
+          { label: 'PostgreSQL Window Functions Docs', url: 'https://www.postgresql.org/docs/current/tutorial-window.html' },
+          { label: 'Use The Index, Luke — SQL Indexing Guide', url: 'https://use-the-index-luke.com/' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 2 ---------------------------- */
+      {
+        id: 'week-2', num: 2, month: 1,
+        shortTitle: 'Python for Data Engineering',
+        title: 'Week 2 — Python for Data Engineering',
+        guideTitle: 'Python for Data Engineers',
+        tagline: 'Write memory-safe streaming ingestion utilities with generators, resilient retries, Parquet/Avro serialization, and pytest suites.',
+        problem: 'Production data ingestion scripts regularly pull millions of records from flaky third-party REST APIs with rate limits, pagination tokens, and schema drift. Loading entire payloads into RAM causes OOM crashes, while missing retries or unit tests lead to silent data loss.',
+        underTheHood: [
+          '<strong>Iterators &amp; Generators (<code>yield</code>):</strong> Unlike lists that materialize all items in memory, generators maintain a single stack frame and yield one record (or batch) at a time—enabling O(1) memory ingestion of multi-GB JSONL files or paginated APIs.',
+          '<strong>DE-Relevant DSA:</strong> Focus on hash maps (O(1) deduplication and lookup joins), two pointers / sliding windows (log parsing, interval merging), and heaps (<code>heapq</code> for top-K streaming elements).',
+          '<strong>Resilient HTTP Ingestion:</strong> Combine connection pooling (<code>requests.Session</code> or <code>httpx.Client</code>), explicit timeouts, exponential backoff with jitter on <code>429</code> / <code>5xx</code>, and cursor-based pagination (avoid offset pagination on mutating datasets).',
+          '<strong>File Formats — JSON vs. Parquet vs. Avro:</strong> JSON is human-readable but verbose and untyped. <strong>Avro</strong> is row-oriented with a compact binary schema—ideal for Kafka streaming and write-heavy ingestion. <strong>Parquet</strong> is columnar with dictionary/RLE compression and min/max row-group statistics—ideal for analytical reads.'
+        ],
+        extraTable: {
+          headers: ['Format', 'Orientation', 'Compression', 'Schema Evolution', 'Best Use Case'],
+          rows: [
+            ['JSON / JSONL', 'Row (Text)', 'Poor (needs gzip)', 'Implicit / Fragile', 'APIs, webhooks, raw landing logs'],
+            ['Apache Avro', 'Row (Binary)', 'Good', 'Excellent (Schema Registry)', 'Kafka topics, CDC streams, write-heavy'],
+            ['Apache Parquet', 'Columnar (Binary)', 'Excellent (Snappy/Zstd)', 'Good (append columns)', 'Data lakes, Spark, Athena, Snowflake']
+          ]
+        },
+        codeTitle: 'python/api_to_parquet.py',
+        codeLang: 'python',
+        code: `import time, random, logging
+from typing import Iterator, Dict, Any, List
+import requests
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+class ResilientAPIClient:
+    """Cursor-paginated REST client with exponential backoff + jitter."""
+    def __init__(self, base_url: str, token: str, timeout: int = 10):
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self.session = requests.Session()
+        self.session.headers.update({"Authorization": f"Bearer {token}"})
+
+    def _get_with_retry(self, url: str, params: Dict[str, Any], max_retries: int = 5) -> Dict[str, Any]:
+        for attempt in range(max_retries):
+            resp = self.session.get(url, params=params, timeout=self.timeout)
+            if resp.status_code == 200:
+                return resp.json()
+            if resp.status_code in (429, 500, 502, 503, 504):
+                retry_after = float(resp.headers.get("Retry-After", 0))
+                sleep_s = max(retry_after, (2 ** attempt) + random.uniform(0, 0.5))
+                logging.warning("HTTP %s; retrying in %.2fs", resp.status_code, sleep_s)
+                time.sleep(sleep_s)
+                continue
+            resp.raise_for_status()
+        raise RuntimeError(f"Exhausted {max_retries} retries for {url}")
+
+    def stream_pages(self, endpoint: str) -> Iterator[List[Dict[str, Any]]]:
+        cursor = None
+        while True:
+            payload = self._get_with_retry(f"{self.base_url}/{endpoint}", {"cursor": cursor, "limit": 500})
+            records = payload.get("data", [])
+            if records:
+                yield records
+            cursor = payload.get("next_cursor")
+            if not cursor:
+                break
+
+def write_stream_to_parquet(pages: Iterator[List[Dict[str, Any]]], out_path: str) -> int:
+    writer, total = None, 0
+    try:
+        for batch in pages:
+            table = pa.Table.from_pylist(batch)
+            if writer is None:
+                writer = pq.ParquetWriter(out_path, table.schema, compression="zstd")
+            writer.write_table(table)
+            total += len(batch)
+    finally:
+        if writer:
+            writer.close()
+    return total`,
+        pitfalls: [
+          { tag: 'Memory (OOM)', text: 'Calling list(generator) defeats streaming. Always write in bounded row-group chunks (e.g., 50k–100k rows) directly to ParquetWriter.' },
+          { tag: 'Thundering Herd', text: 'Fixed-delay retries hammer recovering APIs simultaneously. Always add random jitter to exponential backoff.' },
+          { tag: 'Idempotency', text: 'Write to a temporary file (part.parquet.tmp) and atomically rename on completion so failed runs never leave corrupt half-written Parquet files.' },
+          { tag: 'Testing', text: 'Never hit live APIs in unit tests. Use pytest fixtures with responses or unittest.mock to test 429 rate limits, empty pages, and malformed JSON.' }
+        ],
+        qa: [
+          { q: 'Why are generators critical in Python data pipelines?', a: 'Generators evaluate lazily via <code>yield</code>, keeping memory usage constant O(1) regardless of dataset size. You can stream a 50 GB file line-by-line, transform records, and flush micro-batches to Parquet or S3 without ever exhausting container RAM.' },
+          { q: 'Why is cursor-based pagination preferred over offset-based pagination for ingestion?', a: 'If new rows are inserted while you paginate with <code>OFFSET/LIMIT</code>, records shift and you either duplicate or skip rows. Cursor pagination (using a monotonic ID or timestamp token) guarantees stable, O(1) indexed reads even under concurrent writes.' },
+          { q: 'When should you choose Parquet vs. Avro in a data platform?', a: 'Use <strong>Avro</strong> for row-oriented streaming (Kafka + Schema Registry) and fast append-only serialization with strong schema evolution. Use <strong>Parquet</strong> for analytical storage in S3/ADLS because columnar encoding, column pruning, and row-group min/max stats make OLAP scans 10–100x faster.' },
+          { q: 'How do you structure pytest tests for an API ingestion script?', a: 'Separate HTTP transport from transformation logic. Use <code>pytest</code> fixtures for sample payloads, mock HTTP responses (testing 200 multi-page, 429 retry-after, 500 failure, and timeout), and use <code>tmp_path</code> to validate the generated Parquet schema and row count.' }
+        ],
+        exercise: 'Build a CLI API-to-Parquet ingestion script with cursor pagination, exponential backoff retries, structured logging, atomic file output, and a <code>pytest</code> suite achieving >85% coverage.',
+        dod: [
+          'Can solve DE-focused Python DSA problems (hash maps, two pointers, sorting, generators).',
+          'Built a tested API-to-Parquet utility with retries, pagination, logging, and pytest mocks.',
+          'Can clearly explain JSON vs. Avro vs. Parquet trade-offs.'
+        ],
+        refs: [
+          { label: 'PyArrow Parquet Documentation', url: 'https://arrow.apache.org/docs/python/parquet.html' },
+          { label: 'pytest Official Documentation', url: 'https://docs.pytest.org/' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 3 ---------------------------- */
+      {
+        id: 'week-3', num: 3, month: 1,
+        shortTitle: 'Dimensional Data Modeling',
+        title: 'Week 3 — Dimensional Data Modeling & Warehousing',
+        guideTitle: 'Dimensional Modeling Playbook',
+        tagline: 'Design Kimball star schemas, define unambiguous fact grains, implement SCD Type 2, and master columnar MPP internals.',
+        problem: 'Normalized 3NF OLTP schemas are optimized for single-row writes, not analytics. Querying them for business KPIs requires 12-way joins, produces double-counted revenue when grains mix, and loses historical context whenever a customer changes tier or address.',
+        underTheHood: [
+          '<strong>Star vs. Snowflake Schema:</strong> Star schemas keep dimension tables denormalized (1 hop from Fact → Dim), maximizing BI readability and join speed in MPP warehouses. Snowflake normalizes dimensions into sub-tables, saving minor storage at the cost of extra joins.',
+          '<strong>Fact Grain &amp; 3 Fact Types:</strong> Grain declares what <em>one row</em> represents (e.g., "one line item per order"). Never mix grains. (1) <strong>Transaction Fact</strong>: one row per discrete event (order line). (2) <strong>Periodic Snapshot</strong>: regular interval state (daily account balance). (3) <strong>Accumulating Snapshot</strong>: evolving workflow with milestone dates (order_placed → packed → shipped → delivered).',
+          '<strong>Slowly Changing Dimensions (SCD 1–6):</strong> Type 1 overwrites (no history). <strong>Type 2</strong> inserts a new row with surrogate key, <code>valid_from</code>, <code>valid_to</code>, and <code>is_current</code> (full history). Type 3 adds a <code>prev_value</code> column. Type 4 uses a mini-dimension history table. Type 6 combines 1+2+3.',
+          '<strong>Conformed Dimensions &amp; Late-Arriving Data:</strong> Shared dimensions (<code>dim_date</code>, <code>dim_customer</code>) ensure consistent drill-across KPIs. For late-arriving dimensions, insert an inferred placeholder member so the fact load never drops rows, then backfill attributes when the dimension arrives.',
+          '<strong>Columnar Storage &amp; MPP:</strong> Analytical warehouses (Snowflake, Redshift, BigQuery) store each column contiguously, reading only queried columns, compressing heavily via RLE/dictionary encoding, and distributing execution across Massively Parallel Processing (MPP) nodes.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 740 230" xmlns="http://www.w3.org/2000/svg">
+            <rect x="260" y="62" width="220" height="106" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+            <text x="370" y="84" fill="#818cf8" font-size="12" font-weight="700" text-anchor="middle">FACT_ORDER_ITEMS</text>
+            <text x="370" y="102" fill="#e2e8f0" font-size="10" text-anchor="middle">Grain: 1 row per SKU per Order</text>
+            <text x="370" y="122" fill="#94a3b8" font-size="9.5" text-anchor="middle">FK: date_sk, customer_sk, product_sk</text>
+            <text x="370" y="140" fill="#34d399" font-size="9.5" text-anchor="middle">Measures: qty, unit_price, net_rev</text>
+            <rect x="18" y="20" width="185" height="72" rx="8" fill="#151b2b" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="110" y="42" fill="#22d3ee" font-size="11" font-weight="700" text-anchor="middle">DIM_CUSTOMER (SCD2)</text>
+            <text x="110" y="60" fill="#94a3b8" font-size="9.5" text-anchor="middle">PK: customer_sk (surrogate)</text>
+            <text x="110" y="75" fill="#94a3b8" font-size="9.5" text-anchor="middle">valid_from, valid_to, is_current</text>
+            <rect x="18" y="136" width="185" height="68" rx="8" fill="#151b2b" stroke="#34d399" stroke-width="1.5"/>
+            <text x="110" y="158" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">DIM_DATE (Conformed)</text>
+            <text x="110" y="176" fill="#94a3b8" font-size="9.5" text-anchor="middle">PK: date_sk (YYYYMMDD)</text>
+            <text x="110" y="191" fill="#94a3b8" font-size="9.5" text-anchor="middle">fiscal_qtr, is_holiday</text>
+            <rect x="537" y="20" width="185" height="72" rx="8" fill="#151b2b" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="629" y="42" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">DIM_PRODUCT</text>
+            <text x="629" y="60" fill="#94a3b8" font-size="9.5" text-anchor="middle">PK: product_sk</text>
+            <text x="629" y="75" fill="#94a3b8" font-size="9.5" text-anchor="middle">sku, category, brand (denorm)</text>
+            <rect x="537" y="136" width="185" height="68" rx="8" fill="#151b2b" stroke="#fb7185" stroke-width="1.5"/>
+            <text x="629" y="158" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle">DIM_STORE</text>
+            <text x="629" y="176" fill="#94a3b8" font-size="9.5" text-anchor="middle">PK: store_sk</text>
+            <text x="629" y="191" fill="#94a3b8" font-size="9.5" text-anchor="middle">region, country, channel</text>
+            <line x1="203" y1="56" x2="260" y2="95" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="203" y1="170" x2="260" y2="140" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="537" y1="56" x2="480" y2="95" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="537" y1="170" x2="480" y2="140" stroke="#64748b" stroke-width="1.5"/>
+          </svg>`,
+        diagramCaption: 'Kimball E-Commerce Star Schema with surrogate keys, SCD Type 2 customer dimension, and conformed date dimension.',
+        codeTitle: 'sql/scd_type2_merge.sql',
+        codeLang: 'sql',
+        code: `-- Idempotent SCD Type 2 Upsert Pattern (Warehouse SQL)
+-- Step 1: Close out active dimension rows whose tracked attributes changed
+UPDATE dim_customer d
+SET valid_to   = s.updated_at,
+    is_current = FALSE
+FROM stg_customer s
+WHERE d.customer_id = s.customer_id
+  AND d.is_current = TRUE
+  AND (
+      d.tier        IS DISTINCT FROM s.tier OR
+      d.city        IS DISTINCT FROM s.city OR
+      d.segment     IS DISTINCT FROM s.segment
+  );
+
+-- Step 2: Insert brand-new customers + new versions of changed customers
+INSERT INTO dim_customer (
+    customer_sk, customer_id, full_name, tier, city, segment,
+    valid_from, valid_to, is_current
+)
+SELECT
+    MD5(s.customer_id || '|' || s.updated_at::TEXT) AS customer_sk,
+    s.customer_id,
+    s.full_name,
+    s.tier,
+    s.city,
+    s.segment,
+    s.updated_at                                    AS valid_from,
+    TIMESTAMP '9999-12-31 23:59:59'                 AS valid_to,
+    TRUE                                            AS is_current
+FROM stg_customer s
+LEFT JOIN dim_customer d
+  ON d.customer_id = s.customer_id AND d.is_current = TRUE
+WHERE d.customer_id IS NULL;`,
+        pitfalls: [
+          { tag: 'Double Counting', text: 'Never store order-level shipping_fee on an order-line-item fact table unless allocated down to the line grain—otherwise SUM(shipping_fee) multiplies by line count.' },
+          { tag: 'Natural Keys', text: 'Never use source-system natural keys as Fact FKs when tracking SCD2 history. Always join via surrogate keys (customer_sk) so historical facts point to the exact version active at order time.' },
+          { tag: 'Semi-Additive Facts', text: 'Account balances or inventory counts in Periodic Snapshot facts can be summed across products/stores, NOT across time—use AVG or LAST_VALUE over time.' },
+          { tag: 'NULL Comparisons', text: 'Use IS DISTINCT FROM (not !=) when detecting SCD2 attribute changes so NULL → value transitions are properly caught.' }
+        ],
+        qa: [
+          { q: 'How do you choose between Transaction, Periodic Snapshot, and Accumulating Snapshot fact tables?', a: 'Use <strong>Transaction</strong> for discrete events (clicks, payments); <strong>Periodic Snapshot</strong> for regular point-in-time metrics (daily inventory, monthly MRR); and <strong>Accumulating Snapshot</strong> for processes with a fixed lifecycle and multiple milestone timestamps (loan application → underwritten → funded) where rows get updated as milestones complete.' },
+          { q: 'How do you handle a late-arriving fact when using SCD Type 2 dimensions?', a: 'Instead of joining on <code>is_current = TRUE</code>, perform a point-in-time range join: <code>fact.event_ts &gt;= dim.valid_from AND fact.event_ts &lt; dim.valid_to</code> to attach the historical surrogate key that was active when the event actually occurred.' },
+          { q: 'What is a Conformed Dimension and why does it matter?', a: 'A conformed dimension (like <code>dim_date</code> or <code>dim_product</code>) has identical keys, column names, and definitions across multiple fact tables (e.g., Sales and Support). It lets analysts safely combine metrics from separate business processes ("drill-across") without mismatched definitions.' },
+          { q: 'Why do modern cloud warehouses still use Star Schemas even though storage is cheap?', a: 'Storage is cheap, but <strong>semantic clarity and BI query performance</strong> are priceless. Star schemas prevent fan-out join traps in BI tools (Tableau, Power BI, Looker), keep SQL simple for analysts, and maximize columnar scan efficiency.' }
+        ],
+        exercise: 'Design an end-to-end FinTech or E-Commerce dimensional model (3 fact tables + 5 dimensions), draw the ER diagram, write the SCD2 SQL, and publish your <strong>Dimensional Modeling Playbook</strong>.',
+        dod: [
+          'Can declare a fact-table grain and defend Transaction vs. Periodic vs. Accumulating choices.',
+          'Can implement and explain SCD Type 1, 2, 3, and late-arriving fact point-in-time joins.',
+          'Published an end-to-end dimensional model with ER diagram on timbal.dev.'
+        ],
+        refs: [
+          { label: 'Kimball Group — Dimensional Modeling Techniques', url: 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 4 ---------------------------- */
+      {
+        id: 'week-4', num: 4, month: 1,
+        shortTitle: 'PySpark & Spark Internals',
+        title: 'Week 4 — PySpark & Spark Internals',
+        guideTitle: 'PySpark Performance Tuning Guide',
+        tagline: 'Understand DAGs, Catalyst, Tungsten, AQE, broadcast joins, data skew salting, shuffle spill, and small-file compaction.',
+        problem: 'PySpark jobs that pass unit tests on 10 MB of data frequently crawl for hours or crash with Executor OOM on 2 TB in production due to skewed join keys, unintended shuffles, Python UDF serialization overhead, or millions of tiny 50 KB files.',
+        underTheHood: [
+          '<strong>Architecture Hierarchy:</strong> The <strong>Driver</strong> builds the Logical Plan → Catalyst Optimizer → Physical Plan → DAG of <strong>Stages</strong> (split at shuffle boundaries) → <strong>Tasks</strong> (1 task per partition) scheduled across <strong>Executors</strong>.',
+          '<strong>Catalyst &amp; Tungsten:</strong> Catalyst applies predicate pushdown, column pruning, and join reordering. Tungsten executes directly on off-heap binary memory with Whole-Stage Code Generation (JVM bytecode), bypassing Python/JVM GC overhead—which is why native Spark SQL functions crush row-by-row Python UDFs.',
+          '<strong>Narrow vs. Wide Transformations:</strong> Narrow (<code>filter</code>, <code>map</code>, <code>select</code>) stay within one partition (no network I/O). Wide (<code>groupBy</code>, <code>join</code>, <code>repartition</code>) trigger a <strong>Shuffle</strong>—writing sort files to disk and transferring data across executors.',
+          '<strong>Adaptive Query Execution (AQE):</strong> Enabled by default in Spark 3.x (<code>spark.sql.adaptive.enabled=true</code>). AQE dynamically coalesces post-shuffle partitions, converts Sort-Merge Joins to Broadcast Hash Joins at runtime, and automatically splits skewed join partitions.',
+          '<strong>Memory &amp; Spill:</strong> Unified Executor memory is split between Execution (shuffles, joins, sorts) and Storage (caching). When Execution memory fills up, Spark <strong>spills</strong> data to local disk—visible in Spark UI as <em>Spill (Memory)</em> and <em>Spill (Disk)</em>.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#38bdf8"/></marker></defs>
+            <rect x="12" y="28" width="170" height="118" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+            <text x="97" y="52" fill="#818cf8" font-size="12" font-weight="700" text-anchor="middle">DRIVER</text>
+            <text x="97" y="74" fill="#e2e8f0" font-size="10" text-anchor="middle">SparkSession</text>
+            <text x="97" y="92" fill="#94a3b8" font-size="9.5" text-anchor="middle">Catalyst Optimizer</text>
+            <text x="97" y="110" fill="#94a3b8" font-size="9.5" text-anchor="middle">DAG Scheduler (Stages)</text>
+            <text x="97" y="128" fill="#34d399" font-size="9.5" text-anchor="middle">AQE Runtime Re-plan</text>
+            <line x1="182" y1="87" x2="232" y2="87" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr4)"/>
+            <rect x="236" y="45" width="132" height="84" rx="8" fill="#151b2b" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="302" y="72" fill="#22d3ee" font-size="11" font-weight="700" text-anchor="middle">Cluster Manager</text>
+            <text x="302" y="92" fill="#94a3b8" font-size="9.5" text-anchor="middle">YARN / K8s / EMR</text>
+            <text x="302" y="108" fill="#94a3b8" font-size="9.5" text-anchor="middle">Allocates Executors</text>
+            <line x1="368" y1="68" x2="430" y2="48" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/>
+            <line x1="368" y1="106" x2="430" y2="126" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/>
+            <rect x="434" y="14" width="310" height="66" rx="8" fill="#151b2b" stroke="#34d399" stroke-width="1.5"/>
+            <text x="454" y="36" fill="#34d399" font-size="11" font-weight="700">Executor 1 (JVM + Tungsten Off-Heap)</text>
+            <text x="454" y="54" fill="#94a3b8" font-size="9.5">Task 1 (Part 0) | Task 2 (Part 1) | Shuffle Spill Disk</text>
+            <text x="454" y="69" fill="#fbbf24" font-size="9">Unified Memory: Execution + Storage Cache</text>
+            <rect x="434" y="96" width="310" height="66" rx="8" fill="#151b2b" stroke="#34d399" stroke-width="1.5"/>
+            <text x="454" y="118" fill="#34d399" font-size="11" font-weight="700">Executor 2 (JVM + Tungsten Off-Heap)</text>
+            <text x="454" y="136" fill="#94a3b8" font-size="9.5">Task 3 (Part 2) | Task 4 (Part 3) | Shuffle Spill Disk</text>
+            <text x="454" y="151" fill="#fbbf24" font-size="9">Broadcast Hash Table replicated in RAM</text>
+          </svg>`,
+        diagramCaption: 'Apache Spark Execution Architecture: Driver Catalyst/AQE planning to Executor Tasks.',
+        codeTitle: 'pyspark/skew_salting_and_aqe.py',
+        codeLang: 'python',
+        code: `from pyspark.sql import SparkSession, functions as F
+
+spark = (
+    SparkSession.builder.appName("SkewAndBroadcastTuning")
+    .config("spark.sql.adaptive.enabled", "true")
+    .config("spark.sql.adaptive.skewJoin.enabled", "true")
+    .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
+    .config("spark.sql.autoBroadcastJoinThreshold", 64 * 1024 * 1024)  # 64 MB
+    .getOrCreate()
+)
+
+# 1. Broadcast Hash Join (eliminates shuffle on the large fact table)
+enriched = fact_orders.join(F.broadcast(dim_products), on="product_id", how="left")
+
+# 2. Manual Salting for extreme key skew (e.g., NULL or bot user_id = 0)
+SALT_BUCKETS = 16
+salted_fact = fact_events.withColumn(
+    "salt", (F.rand() * SALT_BUCKETS).cast("int")
+)
+# Explode the smaller dimension table across all salt buckets
+salted_dim = dim_users.withColumn(
+    "salt", F.explode(F.array([F.lit(i) for i in range(SALT_BUCKETS)]))
+)
+balanced_join = salted_fact.join(
+    salted_dim, on=["user_id", "salt"], how="inner"
+).drop("salt")
+
+# 3. Fix Small Files before writing to S3 (target ~128-256 MB per file)
+(
+    balanced_join
+    .repartition(32, "event_date")  # full shuffle for even file sizes
+    .write.mode("overwrite")
+    .partitionBy("event_date")
+    .parquet("s3a://timbal-lake/silver/events/")
+)`,
+        pitfalls: [
+          { tag: 'Driver OOM', text: 'Calling .collect(), .toPandas(), or broadcasting a 2 GB table crashes the Driver. Always check df.count() / size before collecting or broadcasting.' },
+          { tag: 'Coalesce vs Repartition', text: 'coalesce(n) avoids a shuffle by merging partitions locally, but can create uneven file sizes and reduce upstream parallelism. Use repartition(n) when writing balanced Parquet files.' },
+          { tag: 'Python UDF Tax', text: 'Standard Python UDFs serialize every row between JVM and Python workers via Pickle. Use built-in pyspark.sql.functions or Arrow-backed Pandas UDFs.' },
+          { tag: 'Data Skew', text: 'If 199 tasks finish in 5 seconds and 1 task takes 40 minutes in Spark UI, you have key skew. Enable AQE skewJoin, filter NULL join keys, or salt the skewed key.' }
+        ],
+        qa: [
+          { q: 'Walk through what happens in Spark when you run a groupBy().agg() followed by a write().', a: 'Transformations are lazy—nothing runs until <code>write()</code> triggers an Action. Catalyst optimizes the logical plan, Tungsten generates physical stage code, and the DAG Scheduler splits the job at the <code>groupBy</code> shuffle boundary into Stage 1 (map-side partial aggregation + shuffle write) and Stage 2 (shuffle read + final aggregation + Parquet write).' },
+          { q: 'How do you diagnose and fix a Spark job with heavy Shuffle Spill in Spark UI?', a: 'In the Stages tab, look for high <em>Spill (Memory)</em> and <em>Spill (Disk)</em>. Fixes: (1) increase <code>spark.sql.shuffle.partitions</code> (or let AQE tune it) so each task handles ~128–256 MB; (2) check for skewed keys; (3) increase executor memory / memory overhead; (4) filter and select only required columns before the shuffle.' },
+          { q: 'When does Spark choose Broadcast Hash Join vs. Sort-Merge Join?', a: 'Spark picks <strong>Broadcast Hash Join</strong> when one side is below <code>autoBroadcastJoinThreshold</code> (default 10 MB) or explicitly wrapped in <code>F.broadcast()</code>—avoiding a shuffle of the large table. When both tables are large, Spark defaults to <strong>Sort-Merge Join</strong>, which shuffles and sorts both sides by the join key.' },
+          { q: 'Why are millions of small files bad for Spark and how do you solve it?', a: 'Every file requires metadata listing (slow S3 ListObjects), driver memory for task scheduling, and tiny tasks dominated by startup overhead. Solve it with <code>repartition()</code> / <code>maxRecordsPerFile</code> on write, AQE coalescing, or Delta/Iceberg <code>OPTIMIZE</code> compaction jobs.' }
+        ],
+        exercise: 'Take a deliberately slow PySpark script (skewed join + Python UDF + 500 tiny output files), benchmark Stage duration &amp; Spill in Spark UI, refactor with AQE/salting/native functions, and publish your <strong>PySpark Performance Tuning Guide</strong>.',
+        dod: [
+          'Can trace a PySpark job from Logical Plan → Catalyst → Stages → Tasks.',
+          'Can diagnose data skew, shuffle spill, and OOM errors from Spark UI metrics.',
+          'Resume & portfolio finalized — ready to begin technical screens in Week 5.'
+        ],
+        refs: [
+          { label: 'Apache Spark SQL Performance Tuning Docs', url: 'https://spark.apache.org/docs/latest/sql-performance-tuning.html' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 5 ---------------------------- */
+      {
+        id: 'week-5', num: 5, month: 2,
+        shortTitle: 'AWS for Data Engineers',
+        title: 'Week 5 — AWS for Data Engineers',
+        guideTitle: 'AWS Data Architecture Cheat Sheet',
+        tagline: 'Design secure, cost-controlled, event-driven AWS data pipelines with S3, IAM, Lambda, Glue, EMR, Athena, Redshift, and Step Functions.',
+        problem: 'Moving from local scripts to AWS introduces IAM permission sprawl, surprise NAT Gateway/Athena scan bills, fragile cron jobs, and network security requirements. Senior DEs must pick the right managed service and wire them together reliably.',
+        underTheHood: [
+          '<strong>IAM Least Privilege:</strong> Never attach <code>AdministratorAccess</code> or embed static access keys. Use IAM Roles assumed by Lambda/Glue/EMR with resource-scoped policies (specific S3 bucket prefixes and KMS keys).',
+          '<strong>S3 Storage &amp; Lifecycle:</strong> Partition prefixes in Hive style (<code>year=2026/month=11/day=28/</code>). Use S3 Intelligent-Tiering or Lifecycle rules to transition raw Bronze files to Glacier Instant Retrieval after 90 days.',
+          '<strong>Compute Selection Matrix:</strong> Use <strong>Lambda</strong> for lightweight event triggers (&lt;15 min, &lt;10 GB RAM), <strong>AWS Glue</strong> for serverless Spark ETL + central Data Catalog, <strong>EMR</strong> for heavy/custom Spark clusters with Spot instances, <strong>Athena</strong> (Trino) for serverless SQL over S3 ($5/TB scanned), and <strong>Redshift</strong> for low-latency BI warehousing.',
+          '<strong>Step Functions &amp; VPC Endpoints:</strong> Orchestrate multi-step retries and Dead-Letter fallback via Step Functions. Always configure an <strong>S3 Gateway VPC Endpoint</strong> (free!) so private-subnet Glue/EMR traffic to S3 bypasses expensive NAT Gateways.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 760 165" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#fbbf24"/></marker></defs>
+            <rect x="10" y="34" width="122" height="72" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.6"/>
+            <text x="71" y="60" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">S3 Raw (Bronze)</text>
+            <text x="71" y="78" fill="#94a3b8" font-size="9.5" text-anchor="middle">EventBridge PutObj</text>
+            <text x="71" y="93" fill="#94a3b8" font-size="9" text-anchor="middle">JSON / CSV drop</text>
+            <line x1="132" y1="70" x2="162" y2="70" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr5)"/>
+            <rect x="166" y="34" width="124" height="72" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="228" y="60" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">AWS Lambda</text>
+            <text x="228" y="78" fill="#94a3b8" font-size="9.5" text-anchor="middle">Validate schema</text>
+            <text x="228" y="93" fill="#94a3b8" font-size="9" text-anchor="middle">Trigger StepFn</text>
+            <line x1="290" y1="70" x2="320" y2="70" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr5)"/>
+            <rect x="324" y="34" width="132" height="72" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="390" y="60" fill="#818cf8" font-size="11" font-weight="700" text-anchor="middle">AWS Glue ETL</text>
+            <text x="390" y="78" fill="#94a3b8" font-size="9.5" text-anchor="middle">PySpark Transform</text>
+            <text x="390" y="93" fill="#94a3b8" font-size="9" text-anchor="middle">Update Glue Catalog</text>
+            <line x1="456" y1="70" x2="486" y2="70" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr5)"/>
+            <rect x="490" y="34" width="120" height="72" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1.6"/>
+            <text x="550" y="60" fill="#22d3ee" font-size="11" font-weight="700" text-anchor="middle">S3 Curated</text>
+            <text x="550" y="78" fill="#94a3b8" font-size="9.5" text-anchor="middle">Partitioned Parquet</text>
+            <text x="550" y="93" fill="#94a3b8" font-size="9" text-anchor="middle">Gateway VPC EP</text>
+            <line x1="610" y1="70" x2="640" y2="70" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr5)"/>
+            <rect x="644" y="34" width="106" height="72" rx="8" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/>
+            <text x="697" y="60" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle">Athena / BI</text>
+            <text x="697" y="78" fill="#94a3b8" font-size="9.5" text-anchor="middle">Serverless SQL</text>
+            <text x="697" y="93" fill="#94a3b8" font-size="9" text-anchor="middle">CloudWatch Logs</text>
+            <text x="380" y="138" fill="#94a3b8" font-size="10.5" text-anchor="middle">Event-Driven Serverless AWS Data Pipeline with CloudWatch Alarms &amp; SNS DLQ Alerts</text>
+          </svg>`,
+        diagramCaption: 'Event-driven S3 → Lambda → Glue ETL → Curated Parquet → Athena architecture.',
+        codeTitle: 'aws/iam_glue_least_privilege.json',
+        codeLang: 'json',
+        code: `{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRawBronzeOnly",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::timbal-data-lake",
+        "arn:aws:s3:::timbal-data-lake/bronze/*"
+      ]
+    },
+    {
+      "Sid": "WriteCuratedSilverOnly",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::timbal-data-lake/silver/*"
+    },
+    {
+      "Sid": "GlueCatalogAndCloudWatch",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetTable", "glue:UpdateTable", "glue:BatchCreatePartition",
+        "logs:CreateLogStream", "logs:PutLogEvents"
+      ],
+      "Resource": "*"
+    }
+  ]
+}`,
+        pitfalls: [
+          { tag: 'Cost (NAT Gateway)', text: 'Forgetting an S3 Gateway VPC Endpoint routes all Glue/EMR S3 reads through a NAT Gateway at $0.045/GB—easily costing thousands per month.' },
+          { tag: 'Athena Scan Bills', text: 'Querying raw uncompressed JSON in Athena scans the entire bucket. Convert to Snappy/Zstd Parquet + partition by date to cut scan costs by 90–98%.' },
+          { tag: 'Glue Crawlers', text: 'Crawlers are slow and can infer wrong types on schema drift. In production, manage schemas via Iceberg/Delta catalog DDL or explicit Terraform/Glue API updates.' },
+          { tag: 'Observability', text: 'Always attach CloudWatch Alarms on Glue job failures, Lambda errors, and Athena workgroup per-query data scan limits.' }
+        ],
+        qa: [
+          { q: 'When would you choose AWS Glue vs. Amazon EMR?', a: 'Choose <strong>AWS Glue</strong> for serverless, short-to-medium Spark ETL jobs where you want zero cluster management and fast startup. Choose <strong>EMR (or EMR Serverless)</strong> for sustained high-throughput workloads, custom Spark/Hadoop libraries, or significant cost savings via EC2 Spot instances.' },
+          { q: 'What is the difference between a Gateway VPC Endpoint and an Interface VPC Endpoint?', a: '<strong>Gateway Endpoints</strong> (only for S3 and DynamoDB) add a route-table entry and are <strong>completely free</strong>. <strong>Interface Endpoints</strong> (AWS PrivateLink) create an ENI with a private IP for services like Glue, Secrets Manager, and Redshift, incurring hourly + per-GB charges.' },
+          { q: 'How do you optimize Amazon Athena for both speed and cost?', a: 'Store data in columnar <strong>Parquet/ORC</strong> compressed with Snappy/Zstd, target 128–512 MB file sizes, partition on low-cardinality filter columns (<code>dt</code>) with Partition Projection enabled, avoid <code>SELECT *</code>, and enforce per-query scan caps on Athena Workgroups.' },
+          { q: 'How would you handle failures in an event-driven S3 → Lambda → Glue pipeline?', a: 'Route S3 events via EventBridge to Step Functions (or SQS + Lambda) with exponential retries, configure an SQS Dead-Letter Queue (DLQ) for poison events, ensure Glue jobs are idempotent (overwrite partition or MERGE), and send CloudWatch Alarms to Slack/SNS.' }
+        ],
+        exercise: 'Deploy an event-driven S3 → Lambda → Glue → Athena pipeline (using AWS Free Tier / LocalStack), attach CloudWatch logging + least-privilege IAM, and publish your <strong>AWS Data Architecture Cheat Sheet</strong>.',
+        dod: [
+          'Can select the right AWS service (Glue vs. EMR vs. Athena vs. Redshift vs. Lambda) for any workload.',
+          'Can explain IAM least privilege, VPC Gateway Endpoints, and Athena/S3 cost controls.',
+          'Deployed and documented an event-driven pipeline with retries and failure alerts.'
+        ],
+        refs: [
+          { label: 'AWS Glue Developer Guide', url: 'https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html' },
+          { label: 'Amazon Athena Top 10 Performance Tuning Tips', url: 'https://aws.amazon.com/blogs/big-data/top-10-performance-tuning-tips-for-amazon-athena/' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 6 ---------------------------- */
+      {
+        id: 'week-6', num: 6, month: 2,
+        shortTitle: 'Lakehouse & Databricks',
+        title: 'Week 6 — Lakehouse Engineering & Databricks',
+        guideTitle: 'Lakehouse Internals',
+        tagline: 'Master Delta Lake vs. Apache Iceberg, ACID transaction logs, Medallion architecture, Liquid Clustering, Unity Catalog, and Photon.',
+        problem: 'Plain Parquet data lakes on S3 lack ACID transactions: concurrent writers corrupt tables, failed jobs leave partial files, and GDPR row deletes require rewriting entire partitions. Open Table Formats solve this by adding a transactional metadata layer over object storage.',
+        underTheHood: [
+          '<strong>Delta Lake vs. Apache Iceberg Internals:</strong> Both provide Snapshot Isolation (MVCC) over immutable Parquet files. <strong>Delta Lake</strong> stores ordered JSON commits + Parquet checkpoints inside <code>_delta_log/</code>. <strong>Apache Iceberg</strong> uses a 3-tier metadata tree: <code>metadata.json</code> → <em>Manifest List</em> (snapshot) → <em>Manifest Files</em> (file-level column min/max bounds).',
+          '<strong>Time Travel &amp; Schema Governance:</strong> Because old Parquet files aren\'t deleted immediately, you can query historical snapshots (<code>VERSION AS OF</code>). Schema Enforcement rejects bad types on write; Schema Evolution (<code>mergeSchema</code>) safely adds new columns.',
+          '<strong>Compaction &amp; Clustering:</strong> <code>OPTIMIZE</code> compacts small files into ~1 GB targets. <code>VACUUM</code> permanently deletes unreferenced files older than the retention window (default 7 days). <strong>Liquid Clustering</strong> replaces rigid partitioning + Z-Ordering by incrementally clustering data on multiple keys without full table rewrites.',
+          '<strong>Medallion Architecture:</strong> <strong>Bronze</strong> = raw append-only ingestion with audit metadata; <strong>Silver</strong> = deduplicated, typed, conformed entities; <strong>Gold</strong> = business-level star schemas and feature/KPI aggregates.',
+          '<strong>Databricks Platform:</strong> <strong>Unity Catalog</strong> provides centralized 3-level namespace (<code>catalog.schema.table</code>), row/column security, and automated lineage. <strong>Photon</strong> is a vectorized C++ execution engine replacing JVM stages for 2–8x faster SQL/DataFrame queries.'
+        ],
+        extraTable: {
+          headers: ['Capability', 'Delta Lake', 'Apache Iceberg'],
+          rows: [
+            ['Metadata Layer', '_delta_log/ JSON commits + Parquet checkpoints', 'metadata.json → Manifest Lists → Manifest Files'],
+            ['Partition Evolution', 'Liquid Clustering (no partition rewrite)', 'Hidden Partitioning & in-place Partition Evolution'],
+            ['Deletion Vectors', 'Deletion Vectors (MoR fast deletes)', 'Position & Equality Delete files (CoW & MoR)'],
+            ['Engine Ecosystem', 'Databricks native + Spark, Trino, DuckDB, UniForm', 'Engine-agnostic (Snowflake, Athena, Spark, Trino, Flink)']
+          ]
+        },
+        diagramSvg: `
+          <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#34d399"/></marker></defs>
+            <rect x="14" y="28" width="210" height="92" rx="10" fill="#1e293b" stroke="#d97706" stroke-width="2"/>
+            <text x="119" y="52" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">BRONZE (Raw)</text>
+            <text x="119" y="72" fill="#e2e8f0" font-size="10" text-anchor="middle">Append-only exact source copy</text>
+            <text x="119" y="89" fill="#94a3b8" font-size="9.5" text-anchor="middle">Auto Loader / Kafka Landing</text>
+            <text x="119" y="106" fill="#94a3b8" font-size="9" text-anchor="middle">+ _ingested_at, _source_file</text>
+            <line x1="224" y1="74" x2="268" y2="74" stroke="#34d399" stroke-width="2" marker-end="url(#arr6)"/>
+            <rect x="272" y="28" width="216" height="92" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+            <text x="380" y="52" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">SILVER (Cleaned &amp; Conformed)</text>
+            <text x="380" y="72" fill="#e2e8f0" font-size="10" text-anchor="middle">Deduplicated, Typed, Validated</text>
+            <text x="380" y="89" fill="#94a3b8" font-size="9.5" text-anchor="middle">MERGE Upserts + DQ Expectations</text>
+            <text x="380" y="106" fill="#94a3b8" font-size="9" text-anchor="middle">Liquid Clustering + Deletion Vectors</text>
+            <line x1="488" y1="74" x2="532" y2="74" stroke="#34d399" stroke-width="2" marker-end="url(#arr6)"/>
+            <rect x="536" y="28" width="210" height="92" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+            <text x="641" y="52" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">GOLD (Business Curated)</text>
+            <text x="641" y="72" fill="#e2e8f0" font-size="10" text-anchor="middle">Star Schemas &amp; KPI Marts</text>
+            <text x="641" y="89" fill="#94a3b8" font-size="9.5" text-anchor="middle">BI Dashboards &amp; ML Features</text>
+            <text x="641" y="106" fill="#94a3b8" font-size="9" text-anchor="middle">Governed via Unity Catalog</text>
+          </svg>`,
+        diagramCaption: 'Medallion Lakehouse Architecture governed by Unity Catalog and Open Table Formats.',
+        codeTitle: 'lakehouse/delta_silver_merge.sql',
+        codeLang: 'sql',
+        code: `-- Create Silver Table with Liquid Clustering (replaces manual Z-ORDER)
+CREATE TABLE IF NOT EXISTS prod.silver.orders (
+    order_id       STRING NOT NULL,
+    customer_id    STRING NOT NULL,
+    order_status   STRING,
+    amount_usd     DECIMAL(12,2),
+    updated_at     TIMESTAMP
+)
+USING DELTA
+CLUSTER BY (customer_id, updated_at)
+TBLPROPERTIES (
+    'delta.enableDeletionVectors' = 'true',
+    'delta.autoOptimize.optimizeWrite' = 'true'
+);
+
+-- Incremental Idempotent MERGE from Bronze
+MERGE INTO prod.silver.orders AS target
+USING (
+    SELECT * FROM prod.bronze.orders_raw
+    WHERE _ingested_at >= CURRENT_TIMESTAMP() - INTERVAL 1 DAY
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1
+) AS src
+ON target.order_id = src.order_id
+WHEN MATCHED AND src.updated_at > target.updated_at THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *;
+
+-- Table Maintenance: Compact small files & purge stale files (> 7 days)
+OPTIMIZE prod.silver.orders;
+VACUUM prod.silver.orders RETAIN 168 HOURS;`,
+        pitfalls: [
+          { tag: 'VACUUM Danger', text: 'Running VACUUM RETAIN 0 HOURS while long-running readers are active causes FileNotFoundException and destroys Time Travel history. Keep default 168h (7 days).' },
+          { tag: 'Over-Partitioning', text: 'Partitioning a 50 GB table by (country, date, hour) creates tiny files that destroy read speed. Don\'t partition tables under 1 TB—use Liquid Clustering instead.' },
+          { tag: 'Copy-on-Write vs MoR', text: 'Frequent small UPDATE/DELETEs on Copy-on-Write tables rewrite entire Parquet files. Enable Deletion Vectors (Delta) or Merge-on-Read (Iceberg).' },
+          { tag: 'Bronze Mutability', text: 'Never overwrite Bronze data. Bronze is your replayable source of truth when a Silver transformation bug is discovered weeks later.' }
+        ],
+        qa: [
+          { q: 'How does Delta Lake guarantee ACID transactions on S3, which is an object store?', a: 'Delta uses an ordered, append-only transaction log (<code>_delta_log/000001.json</code>) with optimistic concurrency control. Readers see a consistent snapshot by reading the latest committed log entry, while writers use atomic put-if-absent (or coordinator locks on S3) to ensure two concurrent commits never overwrite each other.' },
+          { q: 'Why is Liquid Clustering an improvement over traditional Hive Partitioning + Z-Ordering?', a: 'Traditional partitioning locks you into a rigid folder layout and causes small-file skew if cardinality grows; Z-Ordering requires expensive full-partition rewrites. Liquid Clustering incrementally clusters newly added data on multiple columns and lets you change clustering keys without rewriting historical data.' },
+          { q: 'What is the difference between Copy-on-Write (CoW) and Merge-on-Read (MoR)?', a: '<strong>CoW</strong> rewrites the entire Parquet file whenever even 1 row changes—fast reads, slower writes. <strong>MoR</strong> (or Delta Deletion Vectors) writes tiny delta/delete marker files on update—very fast writes/deletes, with slight read-time reconciliation until background compaction runs.' },
+          { q: 'What problems does Databricks Unity Catalog solve?', a: 'Unity Catalog replaces fragmented Hive Metastores with a single multi-workspace governance layer: 3-level namespaces (<code>catalog.schema.table</code>), fine-grained RBAC + row/column masking, automated column-level lineage, and data discovery.' }
+        ],
+        exercise: 'Build a Bronze → Silver → Gold pipeline in Databricks Free/Community Edition (or local PySpark + Delta Lake), demonstrate schema evolution, incremental MERGE, time travel, and publish <strong>Lakehouse Internals</strong>.',
+        dod: [
+          'Can compare Delta Lake and Apache Iceberg internals (transaction logs vs. manifest trees).',
+          'Can justify Bronze/Silver/Gold responsibilities and CoW vs. MoR trade-offs.',
+          'Built and documented a working Medallion pipeline with OPTIMIZE/VACUUM.'
+        ],
+        refs: [
+          { label: 'Delta Lake Documentation', url: 'https://docs.delta.io/latest/index.html' },
+          { label: 'Apache Iceberg Table Spec', url: 'https://iceberg.apache.org/spec/' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 7 ---------------------------- */
+      {
+        id: 'week-7', num: 7, month: 2,
+        shortTitle: 'Snowflake & dbt',
+        title: 'Week 7 — Snowflake & dbt',
+        guideTitle: 'Snowflake + dbt Field Guide',
+        tagline: 'Master Snowflake decoupled compute/storage, micro-partition pruning, Streams & Tasks, and production dbt incremental models & SCD2 snapshots.',
+        problem: 'Analytics teams struggle when transformation SQL lives in undocumented stored procedures with no version control, no automated data-quality tests, and runaway warehouse compute bills caused by full-table daily rebuilds.',
+        underTheHood: [
+          '<strong>Snowflake 3-Layer Architecture:</strong> (1) <em>Cloud Services</em> (auth, optimizer, metadata), (2) <em>Virtual Warehouses</em> (independent MPP compute clusters—isolate BI from ETL), and (3) <em>Centralized Storage</em> (compressed, immutable <strong>Micro-Partitions</strong> of 50–500 MB uncompressed).',
+          '<strong>Pruning &amp; Clustering:</strong> Cloud Services tracks min/max values for every column in every micro-partition, skipping 99% of partitions automatically. For multi-TB tables whose natural ingestion order doesn\'t match query filters, define a <strong>Clustering Key</strong>.',
+          '<strong>Zero-Copy Cloning &amp; Streams/Tasks:</strong> <code>CREATE TABLE dev_orders CLONE prod_orders</code> copies only metadata pointers (instant, $0 extra storage until mutated). <strong>Streams</strong> capture CDC deltas on a table; <strong>Tasks</strong> schedule SQL runs when a stream has data.',
+          '<strong>dbt Core Materializations:</strong> <code>view</code> (zero storage, computed on read), <code>table</code> (fast read, full rebuild), <code>incremental</code> (processes only new rows via <code>is_incremental()</code> + <code>merge</code>), and <code>ephemeral</code> (inlined CTE). <strong>dbt Snapshots</strong> automate SCD Type 2 out of the box.'
+        ],
+        codeTitle: 'dbt/models/marts/fct_orders.sql',
+        codeLang: 'sql',
+        code: `{{
+  config(
+    materialized='incremental',
+    unique_key='order_id',
+    incremental_strategy='merge',
+    cluster_by=['order_date'],
+    on_schema_change='append_new_columns'
+  )
+}}
+
+WITH src AS (
+    SELECT
+        order_id,
+        customer_id,
+        order_date,
+        status,
+        amount_usd,
+        updated_at
+    FROM {{ ref('stg_orders') }}
+    {% if is_incremental() %}
+      -- 3-day lookback handles late-arriving updates idempotently
+      WHERE updated_at >= (
+          SELECT DATEADD(day, -3, MAX(updated_at)) FROM {{ this }}
+      )
+    {% endif %}
+)
+SELECT * FROM src
+
+/* --- schema.yml Tests (paired with this model) ---
+models:
+  - name: fct_orders
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['pending', 'paid', 'shipped', 'refunded']
+*/`,
+        pitfalls: [
+          { tag: 'Snowflake Cost', text: 'Set AUTO_SUSPEND = 60 seconds and Resource Monitors on every Virtual Warehouse. Scaling UP (XS → L) speeds up complex queries; scaling OUT (multi-cluster) solves concurrency queues.' },
+          { tag: 'dbt Incremental Drift', text: 'Without a lookback window (e.g., -3 days), late-arriving records get missed permanently. Always pair incremental models with a unique_key merge strategy.' },
+          { tag: 'Over-Clustering', text: 'Snowflake Automatic Clustering consumes background credits continuously. Only add clustering keys on multi-TB tables with high partition overlap.' },
+          { tag: 'Testing Gaps', text: 'Generic tests (unique, not_null) aren\'t enough—add singular SQL tests for business invariants (e.g., revenue_after_discount >= 0).' }
+        ],
+        qa: [
+          { q: 'How does Snowflake separate storage and compute, and why is it powerful?', a: 'Data lives in centralized cloud object storage as immutable micro-partitions, while Virtual Warehouses are stateless MPP clusters that spin up/down in seconds. You can run an XL warehouse for nightly dbt ETL and an S multi-cluster warehouse for Tableau BI on the exact same data with zero resource contention.' },
+          { q: 'When should you scale a Snowflake warehouse UP vs. OUT?', a: 'Scale <strong>UP</strong> (resize M → L → XL) when a single heavy query spills to remote disk or runs too slowly. Scale <strong>OUT</strong> (add clusters in a multi-cluster warehouse) when many concurrent BI users experience query queueing.' },
+          { q: 'How do dbt Snapshots implement SCD Type 2?', a: 'You configure a snapshot with a <code>unique_key</code> and either a <code>timestamp</code> strategy (comparing <code>updated_at</code>) or <code>check</code> strategy (comparing column hashes). dbt automatically maintains <code>dbt_valid_from</code> and <code>dbt_valid_to</code> columns on every run.' },
+          { q: 'Explain Snowflake Zero-Copy Cloning and a practical CI/CD use case for it.', a: 'Zero-Copy Cloning creates a new database/schema/table by copying only metadata references to existing micro-partitions—instantaneous and free until rows diverge. In CI/CD, you clone <code>PROD</code> into <code>PR_123_DB</code>, run <code>dbt build</code> on the PR branch against real production data, validate tests, and drop the clone.' }
+        ],
+        exercise: 'Build a dbt Core project on Snowflake (free trial) with staging views, an incremental MERGE fact table, an SCD Type 2 snapshot, generic + singular data tests, and generated lineage docs. Publish <strong>Snowflake + dbt Field Guide</strong>.',
+        dod: [
+          'Can explain Snowflake micro-partitions, clustering keys, scale-up vs. scale-out, and zero-copy cloning.',
+          'Implemented dbt incremental MERGE models, SCD2 snapshots, and automated quality tests.',
+          'Published Snowflake + dbt Field Guide with lineage graph.'
+        ],
+        refs: [
+          { label: 'Snowflake Micro-Partitions & Clustering Docs', url: 'https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions' },
+          { label: 'dbt Core Incremental Models Guide', url: 'https://docs.getdbt.com/docs/build/incremental-models' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 8 ---------------------------- */
+      {
+        id: 'week-8', num: 8, month: 2,
+        shortTitle: 'Apache Airflow 3.x',
+        title: 'Week 8 — Apache Airflow 3.x Orchestration',
+        guideTitle: 'Airflow 3 Architecture & Patterns',
+        tagline: 'Master Airflow 3.x architecture (Task SDK, FastAPI API Server, DAG Bundles, Versioning, Asset-Driven Scheduling, and Scheduler-Managed Backfills).',
+        problem: 'In Airflow 2.x (which reached EOL in April 2026), task workers connected directly to the metadata database—creating security risks, DB connection exhaustion, and tight Python coupling. Teams also struggled with time-only cron schedules, manual CLI backfills, and unversioned DAG mutations.',
+        underTheHood: [
+          '<strong>Airflow 3 Client-Server Architecture:</strong> Workers no longer touch the metadata database directly! All task execution, XComs, Connections, and Variables flow through the <strong>Task Execution Interface (TEI)</strong> and <strong>Task SDK</strong> talking to a modern <strong>FastAPI-based API Server</strong>—unlocking multi-language workers and stronger isolation.',
+          '<strong>Separate DAG Processor &amp; DAG Bundles:</strong> DAG parsing is fully decoupled from the Scheduler via a standalone DAG Processor reading versioned <strong>DAG Bundles</strong> (Git repos, S3, local). <strong>DAG Versioning</strong> preserves historical DAG structure per run in the React UI.',
+          '<strong>Asset-Driven &amp; Event-Driven Scheduling:</strong> Datasets are promoted to first-class <strong>Assets</strong> (<code>@asset</code> decorator). Downstream DAGs trigger automatically when upstream data assets update or when external cloud events (e.g., S3/SQS messages) arrive.',
+          '<strong>Scheduler-Managed Backfills:</strong> Backfills are now first-class API/UI citizens managed by the Scheduler (no more fragile long-running CLI commands) with configurable concurrency and reprocessing policies.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 760 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#818cf8"/></marker></defs>
+            <rect x="14" y="18" width="150" height="58" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="89" y="42" fill="#22d3ee" font-size="11" font-weight="700" text-anchor="middle">DAG Bundles</text>
+            <text x="89" y="60" fill="#94a3b8" font-size="9.5" text-anchor="middle">Git / S3 (Versioned)</text>
+            <line x1="164" y1="47" x2="206" y2="47" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr8)"/>
+            <rect x="210" y="18" width="158" height="58" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="289" y="42" fill="#818cf8" font-size="11" font-weight="700" text-anchor="middle">DAG Processor</text>
+            <text x="289" y="60" fill="#94a3b8" font-size="9.5" text-anchor="middle">Standalone Parser</text>
+            <rect x="210" y="102" width="158" height="58" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+            <text x="289" y="126" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">Scheduler</text>
+            <text x="289" y="144" fill="#94a3b8" font-size="9.5" text-anchor="middle">Assets + Backfills</text>
+            <rect x="414" y="58" width="142" height="64" rx="8" fill="#151b2b" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="485" y="84" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">FastAPI Server</text>
+            <text x="485" y="103" fill="#94a3b8" font-size="9.5" text-anchor="middle">React UI + TEI API</text>
+            <rect x="596" y="18" width="150" height="58" rx="8" fill="#1e293b" stroke="#fb7185" stroke-width="1.5"/>
+            <text x="671" y="42" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle">Task SDK Workers</text>
+            <text x="671" y="60" fill="#94a3b8" font-size="9.5" text-anchor="middle">No direct DB access!</text>
+            <rect x="596" y="102" width="150" height="58" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+            <text x="671" y="126" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">Metadata DB</text>
+            <text x="671" y="144" fill="#94a3b8" font-size="9.5" text-anchor="middle">PostgreSQL</text>
+            <line x1="368" y1="47" x2="412" y2="78" stroke="#818cf8" stroke-width="1.4" marker-end="url(#arr8)"/>
+            <line x1="368" y1="131" x2="412" y2="102" stroke="#818cf8" stroke-width="1.4" marker-end="url(#arr8)"/>
+            <line x1="596" y1="47" x2="558" y2="78" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arr8)"/>
+            <line x1="556" y1="102" x2="594" y2="128" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arr8)"/>
+          </svg>`,
+        diagramCaption: 'Apache Airflow 3.x Client-Server Architecture: Task SDK Workers communicate via FastAPI TEI instead of directly hitting Postgres.',
+        codeTitle: 'airflow/asset_driven_pipeline.py',
+        codeLang: 'python',
+        code: `from airflow.sdk import asset, Asset, dag, task
+from datetime import datetime, timedelta
+
+# 1. Producer Asset (Airflow 3 Task SDK @asset decorator)
+@asset(
+    uri="s3://timbal-lake/silver/orders",
+    schedule="@hourly",
+)
+def silver_orders_asset():
+    """Runs PySpark job to materialize cleaned Silver orders."""
+    # Trigger EMR/Databricks/SparkSubmit via hook
+    return {"status": "materialized"}
+
+# 2. Consumer DAG triggered automatically when the Asset updates
+@dag(
+    dag_id="gold_dbt_marts_on_asset",
+    start_date=datetime(2026, 1, 1),
+    schedule=[Asset("s3://timbal-lake/silver/orders")],
+    catchup=False,
+    default_args={
+        "retries": 3,
+        "retry_delay": timedelta(minutes=5),
+        "retry_exponential_backoff": True,
+    },
+    tags=["dbt", "gold", "airflow3"],
+)
+def gold_dbt_pipeline():
+    @task.bash(pool="snowflake_etl_pool")
+    def run_dbt_build():
+        return "cd /opt/airflow/dbt && dbt build --select +fct_orders"
+
+    run_dbt_build()
+
+gold_dbt_pipeline()`,
+        pitfalls: [
+          { tag: 'Top-Level DAG Code', text: 'Never put DB queries, API calls, or heavy pandas imports at the top level of a DAG file—the DAG Processor parses files every 30s and will hammer your DB.' },
+          { tag: 'Airflow as Compute', text: 'Airflow is an orchestrator, NOT a data processing engine. Never pass large DataFrames through XCom—store data in S3/Snowflake and pass only URIs/metadata.' },
+          { tag: 'Idempotency', text: 'Tasks must produce identical results on retries and backfills. Use logical_date / data_interval_start instead of datetime.now().' },
+          { tag: 'Concurrency Limits', text: 'Use Airflow Pools (e.g., snowflake_etl_pool) and max_active_runs to prevent backfills from overwhelming downstream databases.' }
+        ],
+        qa: [
+          { q: 'What are the biggest architectural changes in Apache Airflow 3.x compared to 2.x?', a: '(1) <strong>Task Execution Interface (TEI) &amp; Task SDK</strong> eliminate direct metadata DB access from workers, routing via a FastAPI API Server; (2) <strong>DAG Versioning</strong> &amp; DAG Bundles track DAG code history; (3) First-class <strong>Asset-driven &amp; event-driven scheduling</strong>; and (4) <strong>Scheduler-managed Backfills</strong> directly from the UI/API.' },
+          { q: 'When should you use Time-Based scheduling vs. Asset-Driven scheduling?', a: 'Use <strong>Time-Based</strong> (cron) for external ingestion jobs with no upstream Airflow producer. Use <strong>Asset-Driven</strong> scheduling for downstream transformation/ML DAGs so they run immediately when upstream data lands—eliminating brittle "wait 30 minutes and hope" sensors.' },
+          { q: 'How do you make an Airflow DAG idempotent and safe for backfills?', a: 'Partition target outputs by <code>{{ ds }}</code> (logical date), use atomic overwrite-partition or <code>MERGE</code> writes instead of blind <code>INSERT</code>, never rely on <code>CURRENT_TIMESTAMP()</code> for data slicing, and cap concurrency with <code>max_active_runs</code>.' },
+          { q: 'How should you orchestrate dbt with Airflow in production?', a: 'Either run <code>dbt build</code> inside a container (KubernetesPodOperator / ECSOperator) for dependency isolation, or use <strong>Astronomer Cosmos</strong> to render each dbt model and test as an individual Airflow task for granular retries and observability.' }
+        ],
+        exercise: 'Run Airflow 3 locally (<code>airflow standalone</code> or Astro CLI), orchestrate your Week 7 dbt project and a Spark task using Asset-driven scheduling, trigger a Scheduler-managed backfill, and publish <strong>Airflow 3 Architecture &amp; Patterns</strong>.',
+        dod: [
+          'Can explain Airflow 3.x Task SDK, FastAPI API Server, DAG Bundles, and DAG Versioning.',
+          'Built an idempotent, asset-aware DAG orchestrating dbt + Spark with pools and retries.',
+          'Demonstrated Scheduler-managed backfills and documented failure recovery.'
+        ],
+        refs: [
+          { label: 'Apache Airflow 3 Official Documentation', url: 'https://airflow.apache.org/docs/apache-airflow/stable/' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 9 ---------------------------- */
+      {
+        id: 'week-9', num: 9, month: 3,
+        shortTitle: 'Apache Kafka',
+        title: 'Week 9 — Apache Kafka & Event Streaming',
+        guideTitle: 'Kafka Internals & Trade-offs',
+        tagline: 'Master Kafka brokers, partitions, ISR replication, producer idempotence, consumer group rebalancing, Schema Registry, CDC, and DLQs.',
+        problem: 'Batch nightly pipelines introduce 24-hour data latency. Point-to-point webhooks collapse under traffic spikes and lose events when consumers go offline. Kafka acts as a durable, horizontally scalable distributed commit log decoupling producers from consumers.',
+        underTheHood: [
+          '<strong>Topics, Partitions &amp; Ordering:</strong> A topic is split into <strong>Partitions</strong> (append-only logs) distributed across <strong>Brokers</strong>. Ordering is guaranteed <em>only within a single partition</em>—so pick your partition key carefully (e.g., <code>order_id</code> or <code>user_id</code>).',
+          '<strong>Replication &amp; ISR:</strong> Each partition has 1 Leader and N-1 Followers. Followers caught up within <code>replica.lag.time.max.ms</code> form the <strong>In-Sync Replicas (ISR)</strong>. Pair producer <code>acks=all</code> with topic <code>min.insync.replicas=2</code> (on RF=3) for zero data loss on broker failure.',
+          '<strong>Delivery Semantics:</strong> <em>At-most-once</em> (commit offset before processing), <em>At-least-once</em> (commit offset after processing—requires idempotent sinks), and <em>Exactly-once (EOS)</em> (<code>enable.idempotence=true</code> + transactional APIs).',
+          '<strong>Consumer Groups &amp; Rebalancing:</strong> Each partition is consumed by at most 1 consumer in a group (max parallelism = partition count). Use <code>CooperativeStickyAssignor</code> to avoid stop-the-world rebalances.',
+          '<strong>Schema Registry &amp; Debezium CDC:</strong> Enforce backward/forward compatibility with Avro/Protobuf schemas so producers never break downstream consumers. <strong>Debezium</strong> tails Postgres/MySQL WAL/binlogs to stream row changes directly into Kafka with zero polling load.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 760 170" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#22d3ee"/></marker></defs>
+            <rect x="12" y="34" width="150" height="96" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.6"/>
+            <text x="87" y="58" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">Producers / CDC</text>
+            <text x="87" y="78" fill="#e2e8f0" font-size="9.5" text-anchor="middle">acks=all, idempotent</text>
+            <text x="87" y="96" fill="#94a3b8" font-size="9" text-anchor="middle">Key Hash → Partition</text>
+            <text x="87" y="113" fill="#fbbf24" font-size="9" text-anchor="middle">Schema Registry (Avro)</text>
+            <line x1="162" y1="82" x2="206" y2="82" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arr9)"/>
+            <rect x="210" y="16" width="318" height="134" rx="10" fill="#151b2b" stroke="#6366f1" stroke-width="1.8"/>
+            <text x="369" y="36" fill="#818cf8" font-size="11.5" font-weight="700" text-anchor="middle">Kafka Cluster (RF=3, min.insync.replicas=2)</text>
+            <rect x="226" y="48" width="286" height="26" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+            <text x="369" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Partition 0 [Leader: B1] → Offsets: 0, 1, 2, 3, 4 (ISR: B1,B2,B3)</text>
+            <rect x="226" y="81" width="286" height="26" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+            <text x="369" y="98" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Partition 1 [Leader: B2] → Offsets: 0, 1, 2, 3 (ISR: B1,B2,B3)</text>
+            <rect x="226" y="114" width="286" height="26" rx="5" fill="#1e293b" stroke="#fb7185" stroke-width="1"/>
+            <text x="369" y="131" fill="#fb7185" font-size="9.5" text-anchor="middle">orders.dlq (Dead-Letter Topic for poison pills)</text>
+            <line x1="528" y1="62" x2="572" y2="62" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arr9)"/>
+            <line x1="528" y1="95" x2="572" y2="95" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arr9)"/>
+            <rect x="576" y="34" width="170" height="96" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="661" y="58" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">Consumer Group</text>
+            <text x="661" y="78" fill="#e2e8f0" font-size="9.5" text-anchor="middle">C1 → P0 | C2 → P1</text>
+            <text x="661" y="96" fill="#94a3b8" font-size="9" text-anchor="middle">Manual Offset Commit</text>
+            <text x="661" y="113" fill="#34d399" font-size="9" text-anchor="middle">Spark / Lakehouse Sink</text>
+          </svg>`,
+        diagramCaption: 'Kafka Partitioned Log, ISR Replication, Consumer Group Parallelism, and Dead-Letter Queue routing.',
+        codeTitle: 'kafka/producer_consumer_dlq.py',
+        codeLang: 'python',
+        code: `import json, logging
+from confluent_kafka import Producer, Consumer
+
+# 1. Durable, Idempotent Producer
+producer = Producer({
+    "bootstrap.servers": "localhost:9092",
+    "acks": "all",
+    "enable.idempotence": True,
+    "retries": 10,
+    "compression.type": "lz4",
+})
+
+def emit_order(order: dict):
+    producer.produce(
+        topic="orders.events",
+        key=str(order["order_id"]),  # guarantees per-order ordering
+        value=json.dumps(order).encode("utf-8"),
+    )
+    producer.poll(0)
+
+# 2. At-Least-Once Consumer with Dead-Letter Queue (DLQ)
+consumer = Consumer({
+    "bootstrap.servers": "localhost:9092",
+    "group.id": "orders-lakehouse-sink",
+    "auto.offset.reset": "earliest",
+    "enable.auto.commit": False,  # manual commit after safe processing
+    "partition.assignment.strategy": "cooperative-sticky",
+})
+consumer.subscribe(["orders.events"])
+
+while True:
+    msg = consumer.poll(1.0)
+    if msg is None or msg.error():
+        continue
+    try:
+        event = json.loads(msg.value().decode("utf-8"))
+        process_idempotently(event)  # e.g., MERGE into DB/Lakehouse
+    except Exception as exc:
+        logging.error("Poison pill at offset %s: %s", msg.offset(), exc)
+        producer.produce("orders.dlq", key=msg.key(), value=msg.value())
+        producer.flush()
+    finally:
+        consumer.commit(message=msg, asynchronous=False)`,
+        pitfalls: [
+          { tag: 'Auto-Commit Data Loss', text: 'Leaving enable.auto.commit=true commits offsets on a timer even if your consumer crashes mid-batch, causing silent data loss.' },
+          { tag: 'Hot Partitions', text: 'Choosing a skewed key (like country="US") sends 80% of traffic to one partition while other consumers sit idle. Use high-cardinality keys (user_id/order_id).' },
+          { tag: 'Poison Pill Blocking', text: 'Retrying an unparseable message forever stalls the entire partition. Route non-transient failures to a retry topic or DLQ and commit the offset.' },
+          { tag: 'Rebalance Storms', text: 'If processing takes longer than max.poll.interval.ms (default 5 min), Kafka thinks the consumer died and triggers a rebalance. Keep batches small and tune poll limits.' }
+        ],
+        qa: [
+          { q: 'How do acks=all and min.insync.replicas work together to prevent data loss?', a: '<code>acks=all</code> tells the producer to wait until the Leader and all In-Sync Replicas acknowledge the write. Setting <code>min.insync.replicas=2</code> (with Replication Factor 3) ensures that if 2 brokers go down, Kafka rejects writes rather than accepting them on a single vulnerable broker.' },
+          { q: 'If a topic has 6 partitions and you spin up 10 consumers in the same consumer group, what happens?', a: '6 consumers will each be assigned 1 partition, and <strong>4 consumers will sit completely idle</strong>. To scale beyond 6 consumers, you must increase the topic\'s partition count (noting that changing partition count alters key-hash routing for new messages).' },
+          { q: 'How does Debezium CDC capture database changes without hurting OLTP performance?', a: 'Debezium reads directly from the database\'s Write-Ahead Log (PostgreSQL logical replication / MySQL binlog) rather than running <code>SELECT ... WHERE updated_at &gt; ?</code> polling queries. It captures every INSERT, UPDATE, and hard DELETE in real time with minimal DB overhead.' },
+          { q: 'What is the difference between At-Least-Once + Idempotent Sink vs. Kafka Exactly-Once Semantics (EOS)?', a: 'Kafka EOS guarantees atomic read-process-write <em>within Kafka</em> (Kafka → Kafka). When writing to external sinks (Snowflake, S3, Postgres), true end-to-end exactly-once is achieved by <strong>At-Least-Once consumption + Idempotent Sink writes</strong> (e.g., MERGE/deduplication by event_id).' }
+        ],
+        exercise: 'Run Kafka locally via Docker Compose, build a Python producer + manual-commit consumer with a Dead-Letter Queue for malformed events, and publish <strong>Kafka Internals &amp; Trade-offs</strong>.',
+        dod: [
+          'Can explain partitions, ISR, acks=all, consumer groups, and cooperative rebalancing.',
+          'Built a Dockerized Kafka producer/consumer with manual offset commits and DLQ handling.',
+          'Can reason clearly about delivery semantics and Debezium CDC.'
+        ],
+        refs: [
+          { label: 'Apache Kafka Documentation', url: 'https://kafka.apache.org/documentation/' },
+          { label: 'Debezium Architecture Overview', url: 'https://debezium.io/documentation/reference/stable/architecture.html' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 10 ---------------------------- */
+      {
+        id: 'week-10', num: 10, month: 3,
+        shortTitle: 'Spark Structured Streaming',
+        title: 'Week 10 — Spark Structured Streaming',
+        guideTitle: 'Real-Time Lakehouse Guide',
+        tagline: 'Build fault-tolerant Kafka-to-Delta streaming pipelines with event-time watermarks, stateful aggregations, deduplication, and checkpoint recovery.',
+        problem: 'Real-time event streams arrive out of order, contain duplicates from network retries, and crash mid-flight. Without watermarks, stateful streaming aggregations accumulate unbounded state in RAM until the cluster OOMs; without checkpoints, restarts reprocess or skip data.',
+        underTheHood: [
+          '<strong>Micro-Batch vs. Continuous Processing:</strong> Structured Streaming treats a stream as an unbounded append-only table. Default <strong>Micro-Batch</strong> executes small Spark jobs (~100ms–seconds latency) with full exactly-once guarantees. <strong>AvailableNow</strong> trigger processes all pending backlog as incremental micro-batches then shuts down—huge cost saver for near-real-time batch!',
+          '<strong>Event Time vs. Processing Time:</strong> Always window by <strong>Event Time</strong> (when the user clicked), not Processing Time (when Spark received it), so network delays don\'t corrupt hourly metrics.',
+          '<strong>Watermarking:</strong> <code>withWatermark("event_time", "10 minutes")</code> tells Spark: "Track the max observed event time; drop state older than <code>max_event_time - 10 min</code>." This bounds state-store memory while tolerating late data up to 10 minutes.',
+          '<strong>Checkpointing &amp; Fault Tolerance:</strong> The checkpoint directory on S3 stores Kafka offsets (write-ahead log) and RocksDB state-store snapshots. On crash/restart, Spark resumes from the exact uncommitted offset—never losing data.',
+          '<strong>Output Modes:</strong> <code>append</code> (only finalized rows past watermark), <code>update</code> (only changed aggregate rows), and <code>complete</code> (entire result table every batch).'
+        ],
+        codeTitle: 'streaming/kafka_to_delta_stream.py',
+        codeLang: 'python',
+        code: `from pyspark.sql import SparkSession, functions as F, types as T
+
+spark = (
+    SparkSession.builder.appName("KafkaToDeltaSilver")
+    .config("spark.sql.streaming.stateStore.providerClass",
+            "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider")
+    .getOrCreate()
+)
+
+schema = T.StructType([
+    T.StructField("event_id", T.StringType()),
+    T.StructField("user_id", T.StringType()),
+    T.StructField("amount", T.DoubleType()),
+    T.StructField("event_ts", T.TimestampType()),
+])
+
+raw_stream = (
+    spark.readStream.format("kafka")
+    .option("kafka.bootstrap.servers", "localhost:9092")
+    .option("subscribe", "orders.events")
+    .option("startingOffsets", "latest")
+    .load()
+)
+
+silver_df = (
+    raw_stream
+    .select(F.from_json(F.col("value").cast("string"), schema).alias("d"))
+    .select("d.*")
+    .withWatermark("event_ts", "10 minutes")
+    .dropDuplicatesWithinWatermark(["event_id"])  # bounded-state dedup
+)
+
+query = (
+    silver_df.writeStream
+    .format("delta")
+    .outputMode("append")
+    .option("checkpointLocation", "s3a://timbal-lake/checkpoints/silver_orders")
+    .trigger(processingTime="30 seconds")  # or trigger(availableNow=True)
+    .toTable("prod.silver.orders_stream")
+)`,
+        pitfalls: [
+          { tag: 'Unbounded State OOM', text: 'Calling dropDuplicates() or groupBy() without withWatermark() stores every seen key forever until Executors crash. Always pair with withWatermark + RocksDB state store.' },
+          { tag: 'Checkpoint Compatibility', text: 'Changing stateful operators or column schemas can break existing checkpoints. Version checkpoint paths when deploying breaking topology changes.' },
+          { tag: 'Append Mode + Aggregations', text: 'In Append mode, Spark waits until the watermark passes the window end before emitting rows—so you won\'t see output until newer events advance the watermark.' },
+          { tag: 'Cost Optimization', text: 'If stakeholders only need 15-minute freshness, don\'t pay for a 24/7 streaming cluster—use trigger(availableNow=True) orchestrated every 15 minutes via Airflow/Databricks Workflows.' }
+        ],
+        qa: [
+          { q: 'Explain how Watermarking works in Spark Structured Streaming.', a: 'A watermark defines a threshold for how late data can arrive (e.g., <code>10 minutes</code>). Spark tracks the maximum <code>event_time</code> seen so far; any window whose end time falls behind <code>max_event_time - 10 min</code> is finalized and evicted from state memory, preventing unbounded state growth.' },
+          { q: 'How does Structured Streaming achieve end-to-end fault tolerance?', a: 'It combines (1) a <strong>replayable source</strong> (Kafka offsets), (2) durable <strong>Checkpointing</strong> (offset log + state snapshots on S3), and (3) an <strong>idempotent sink</strong> (Delta Lake/Iceberg transactional commits that ignore duplicate micro-batch IDs on retry).' },
+          { q: 'What is trigger(availableNow=True) and when should you use it?', a: '<code>availableNow=True</code> processes all currently available Kafka/S3 data in multiple bounded micro-batches (respecting <code>maxOffsetsPerTrigger</code>) and then cleanly stops the cluster. It gives you streaming state/checkpointing semantics at batch compute costs.' },
+          { q: 'How do Stream-Static joins differ from Stream-Stream joins?', a: '<strong>Stream-Static joins</strong> (e.g., streaming clicks joined with <code>dim_users</code>) are stateless—no watermark required, and the static table is refreshed each micro-batch. <strong>Stream-Stream joins</strong> buffer both streams in state and require watermarks + event-time range predicates on both sides to evict old unmatched rows.' }
+        ],
+        exercise: 'Read your Week 9 Kafka topic with Spark Structured Streaming, apply a 10-minute watermark + deduplication, write to a Delta/Iceberg Silver table, kill &amp; restart the job to verify checkpoint recovery, and publish <strong>Real-Time Lakehouse Guide</strong>.',
+        dod: [
+          'Can explain event time, watermarks, RocksDB state stores, and Append/Update/Complete modes.',
+          'Built a Kafka → Spark Structured Streaming → Delta/Iceberg pipeline with checkpoint recovery.',
+          'Can justify trigger(availableNow=True) vs. 24/7 streaming for SLA/cost trade-offs.'
+        ],
+        refs: [
+          { label: 'Spark Structured Streaming Programming Guide', url: 'https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 11 ---------------------------- */
+      {
+        id: 'week-11', num: 11, month: 3,
+        shortTitle: 'CI/CD & DataOps',
+        title: 'Week 11 — CI/CD, IaC & DataOps',
+        guideTitle: 'DataOps & CI/CD Blueprint',
+        tagline: 'Automate data quality and deployment with GitHub Actions, ruff, sqlfluff, pytest, Docker, Terraform, and Databricks Asset Bundles.',
+        problem: 'Manual console clicks ("ClickOps"), untested SQL changes pushed directly to production, and hardcoded credentials cause broken dashboards at 2 AM and make disaster recovery impossible.',
+        underTheHood: [
+          '<strong>PR-First DataOps Workflow:</strong> Feature branch → local <code>pre-commit</code> hooks (<code>ruff</code> for Python, <code>sqlfluff</code> for SQL) → Pull Request triggers GitHub Actions CI (lint → unit tests → dbt slim CI on dev clone) → Merge to <code>main</code> triggers CD deployment to Staging/Prod.',
+          '<strong>Containerization (Docker):</strong> Package Python/Spark/dbt jobs with pinned dependencies so "works on my laptop" equals "works in Airflow/ECS/K8s."',
+          '<strong>Infrastructure as Code (Terraform):</strong> Declaratively provision S3 buckets, IAM roles, Glue catalogs, and Snowflake warehouses with remote state (S3 + DynamoDB lock) and separate <code>dev</code> / <code>prod</code> workspaces.',
+          '<strong>Databricks Asset Bundles (DABs):</strong> Define Databricks Jobs, Delta Live Tables, and permissions in YAML (<code>databricks.yml</code>) and deploy across environments via <code>databricks bundle deploy -t prod</code>.'
+        ],
+        codeTitle: '.github/workflows/dataops-ci.yml',
+        codeLang: 'yaml',
+        code: `name: DataOps CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Install dev dependencies
+        run: pip install ruff sqlfluff pytest pyspark
+
+      - name: Lint Python (ruff) & SQL (sqlfluff)
+        run: |
+          ruff check src/ tests/
+          sqlfluff lint dbt/models/ --dialect snowflake
+
+      - name: Run PySpark & Utility Unit Tests
+        run: pytest tests/ -v --tb=short
+
+  terraform-plan:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform Validate & Plan
+        working-directory: infra/
+        run: |
+          terraform init -backend=false
+          terraform validate`,
+        pitfalls: [
+          { tag: 'Secrets Leakage', text: 'Never commit AWS keys or Snowflake passwords to Git. Use GitHub OIDC federation (aws-actions/configure-aws-credentials) to assume short-lived IAM roles.' },
+          { tag: 'State File Conflicts', text: 'Running Terraform locally without remote state locking corrupts infrastructure state. Always store tfstate in S3 with locking enabled.' },
+          { tag: 'Slow CI Runs', text: 'Running full dbt builds on every PR wastes credits. Use dbt Slim CI (dbt build --select state:modified+ --defer) to test only changed models and their downstream dependents.' },
+          { tag: 'Missing Rollbacks', text: 'Tag Docker images with immutable Git SHAs (not :latest) so bad deployments can be rolled back instantaneously.' }
+        ],
+        qa: [
+          { q: 'How does dbt Slim CI work in a Pull Request pipeline?', a: 'You persist the production <code>manifest.json</code> artifact, then in CI run <code>dbt build --select state:modified+ --defer --state prod_artifacts/</code>. dbt builds and tests <em>only</em> models modified in the PR (and their children), referencing untouched upstream tables directly from production.' },
+          { q: 'Why should you use OIDC instead of static AWS access keys in GitHub Actions?', a: 'Static IAM access keys stored as secrets never expire and are a major breach vector. GitHub OIDC exchanges a short-lived signed JWT directly with AWS STS to assume a scoped IAM role for the duration of that single workflow run.' },
+          { q: 'What problem do Databricks Asset Bundles (DABs) solve?', a: 'DABs bring software engineering CI/CD to Databricks—letting you version notebooks, Python wheels, Workflows, and target environments (dev/staging/prod) in Git YAML and deploy atomically via CLI/GitHub Actions.' },
+          { q: 'How do you unit test PySpark transformations in CI without a cloud cluster?', a: 'Create a session-scoped local <code>SparkSession</code> fixture in <code>pytest</code> (<code>local[2]</code>, shuffle partitions = 2), construct small in-memory DataFrames, run your pure transformation functions, and assert output schema and rows using <code>chispa</code> or <code>assertDataFrameEqual</code>.' }
+        ],
+        exercise: 'Add <code>pre-commit</code> (ruff + sqlfluff), a GitHub Actions CI workflow (lint → pytest → Terraform validate), and a Dockerfile to your repository. Publish <strong>DataOps &amp; CI/CD Blueprint</strong>.',
+        dod: [
+          'CI pipeline runs ruff, sqlfluff, and pytest automatically on every Pull Request.',
+          'Infrastructure is defined declaratively (Terraform / DABs) with zero hardcoded secrets.',
+          'Published DataOps & CI/CD Blueprint on timbal.dev.'
+        ],
+        refs: [
+          { label: 'Astral Ruff Documentation', url: 'https://docs.astral.sh/ruff/' },
+          { label: 'Databricks Asset Bundles Docs', url: 'https://docs.databricks.com/en/dev-tools/bundles/index.html' }
+        ]
+      },
+
+      /* ---------------------------- WEEK 12 ---------------------------- */
+      {
+        id: 'week-12', num: 12, month: 3,
+        shortTitle: 'Capstone & System Design',
+        title: 'Week 12 — Capstone, Launch & System Design Sprint',
+        guideTitle: 'End-to-End Data Engineering Capstone',
+        tagline: 'Unify batch + streaming into one flagship architecture, master system design trade-offs (SLA, latency, cost, replay), and ace behavioral STAR interviews.',
+        problem: 'Knowing individual tools isn\'t enough for Senior/Lead DE interviews. Interviewers test whether you can gather ambiguous requirements, design a resilient hybrid Batch + Streaming architecture under SLA/budget constraints, handle backfills/governance, and communicate trade-offs clearly.',
+        underTheHood: [
+          '<strong>Hybrid Lakehouse (Kappa / Unified) Architecture:</strong> Stream real-time events (Kafka + Debezium CDC → Spark Structured Streaming) and batch sources (API/S3 → Airflow 3) into a single Open Table Format (Delta/Iceberg) Medallion Lakehouse, modeled with dbt Gold star schemas and served via Snowflake/Athena.',
+          '<strong>System Design Interview Framework (45 min):</strong> (1) Clarify requirements (volume, latency SLA, schema, consumers, budget — 5 min); (2) Back-of-envelope sizing (GB/day, peak QPS, storage/yr — 5 min); (3) High-level architecture (Ingest → Store → Process → Serve — 15 min); (4) Deep dive on bottlenecks, skew, late data, backfills, observability, and cost (15 min); (5) Trade-offs summary (5 min).',
+          '<strong>Data Observability (5 Pillars):</strong> Monitor <em>Freshness</em> (SLA met?), <em>Volume</em> (sudden row drop?), <em>Schema</em> (unexpected column change?), <em>Distribution</em> (null spikes/outliers?), and <em>Lineage</em> (upstream/downstream blast radius).',
+          '<strong>Behavioral Interviews (STAR):</strong> Prepare 6 concrete stories (Situation, Task, Action, quantifiable Result): a production outage you fixed, a 10x performance optimization, a stakeholder conflict, a cost reduction win, a messy legacy migration, and a mentoring moment.'
+        ],
+        diagramSvg: `
+          <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1l8 4-8 4z" fill="#818cf8"/></marker></defs>
+            <!-- Sources -->
+            <rect x="10" y="20" width="128" height="62" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="74" y="45" fill="#22d3ee" font-size="10.5" font-weight="700" text-anchor="middle">Streaming Sources</text>
+            <text x="74" y="64" fill="#94a3b8" font-size="9" text-anchor="middle">Kafka + Debezium CDC</text>
+            <rect x="10" y="128" width="128" height="62" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="74" y="153" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">Batch Sources</text>
+            <text x="74" y="172" fill="#94a3b8" font-size="9" text-anchor="middle">REST APIs / S3 Drops</text>
+            <!-- Compute -->
+            <line x1="138" y1="51" x2="178" y2="51" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr12)"/>
+            <line x1="138" y1="159" x2="178" y2="159" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr12)"/>
+            <rect x="182" y="20" width="144" height="62" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="254" y="45" fill="#818cf8" font-size="10.5" font-weight="700" text-anchor="middle">Structured Streaming</text>
+            <text x="254" y="64" fill="#94a3b8" font-size="9" text-anchor="middle">Watermark + Dedup</text>
+            <rect x="182" y="128" width="144" height="62" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="254" y="153" fill="#818cf8" font-size="10.5" font-weight="700" text-anchor="middle">Airflow 3 + PySpark</text>
+            <text x="254" y="172" fill="#94a3b8" font-size="9" text-anchor="middle">Asset-Driven + Backfill</text>
+            <!-- Unified Lakehouse -->
+            <line x1="326" y1="51" x2="368" y2="90" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr12)"/>
+            <line x1="326" y1="159" x2="368" y2="120" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr12)"/>
+            <rect x="372" y="34" width="186" height="142" rx="10" fill="#151b2b" stroke="#34d399" stroke-width="2"/>
+            <text x="465" y="58" fill="#34d399" font-size="11.5" font-weight="700" text-anchor="middle">Unified Lakehouse (S3)</text>
+            <text x="465" y="80" fill="#fbbf24" font-size="9.5" text-anchor="middle">Bronze: Raw Delta / Iceberg</text>
+            <text x="465" y="102" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Silver: Cleaned + SCD2</text>
+            <text x="465" y="124" fill="#34d399" font-size="9.5" text-anchor="middle">Gold: dbt Star Schemas</text>
+            <text x="465" y="150" fill="#94a3b8" font-size="9" text-anchor="middle">Unity Catalog + Observability</text>
+            <!-- Serving -->
+            <line x1="558" y1="105" x2="598" y2="105" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr12)"/>
+            <rect x="602" y="42" width="146" height="126" rx="8" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/>
+            <text x="675" y="68" fill="#fb7185" font-size="11" font-weight="700" text-anchor="middle">Serving &amp; Ops</text>
+            <text x="675" y="90" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Snowflake / Athena BI</text>
+            <text x="675" y="110" fill="#94a3b8" font-size="9.5" text-anchor="middle">Feature Store / APIs</text>
+            <text x="675" y="132" fill="#34d399" font-size="9" text-anchor="middle">CI/CD: GitHub Actions</text>
+            <text x="675" y="150" fill="#94a3b8" font-size="9" text-anchor="middle">Terraform + Alerts</text>
+          </svg>`,
+        diagramCaption: 'Flagship Hybrid Batch + Streaming Unified Lakehouse Capstone Architecture.',
+        codeTitle: 'system-design/sla_and_star_template.md',
+        codeLang: 'yaml',
+        code: `# System Design Sizing & Trade-Off Checklist
+sizing:
+  daily_events: 500_000_000          # 500M events/day (~5.8K avg, 30K peak/sec)
+  avg_event_bytes: 500               # ~250 GB/day raw JSON -> ~50 GB/day Parquet
+  annual_storage: "~18 TB/year -> ~$415/mo on S3 Standard"
+
+architecture_tradeoffs:
+  latency_sla: "< 2 min for fraud alerts (Kafka + Structured Streaming); < 1 hr for BI (dbt)"
+  replay_strategy: "Immutable Bronze S3 + Kafka 7d retention -> re-run Silver/Gold idempotently"
+  governance: "PII tokenized in Silver; column masking & row policies via Unity Catalog"
+
+star_story_example:
+  situation: "Nightly Spark ETL took 4.5 hours, missing the 6 AM executive SLA."
+  task: "Cut runtime under 60 min without increasing EMR budget."
+  action: "Diagnosed 180 GB shuffle spill & key skew in Spark UI; enabled AQE, salted NULL keys, replaced Python UDF with native SQL, compacted 40k small files."
+  result: "Reduced runtime from 270 min to 28 min (9.6x faster) and saved $3,800/mo in EMR Spot spend."`,
+        pitfalls: [
+          { tag: 'Jumping to Tools', text: 'Never start a system design interview by drawing Kafka + Spark. Ask about data volume, latency SLA, and query patterns first—maybe Postgres + dbt is enough!' },
+          { tag: 'Ignoring Failure Modes', text: 'Always proactively address: What happens on duplicate events? Late data? Upstream schema break? Cluster outage during backfill?' },
+          { tag: 'Vague STAR Metrics', text: 'Avoid "I improved pipeline performance." Always quantify: latency before/after, cost saved, data volume processed, and SLA achieved.' },
+          { tag: 'Unreproducible Capstone', text: 'A great capstone has a 1-command local setup (Docker Compose), architecture diagram, automated CI badge, and a clear README linking to timbal.dev.' }
+        ],
+        qa: [
+          { q: 'How do you decide between a Lambda Architecture and a Kappa/Unified Lakehouse Architecture?', a: '<strong>Lambda</strong> maintains separate batch and streaming codebases, causing metric drift and double maintenance. Modern <strong>Unified Lakehouse (Kappa-style)</strong> uses a single engine (Spark Structured Streaming / Flink) writing to Delta/Iceberg, supporting both real-time processing and historical replays from Bronze with one codebase.' },
+          { q: 'An upstream microservice silently renames a column and breaks your Silver pipeline at 3 AM. How do you design for resilience?', a: '(1) Enforce <strong>Data Contracts</strong> via Schema Registry / Protobuf at the producer boundary; (2) Land raw payloads in schema-flexible Bronze with rescued-data columns; (3) Alert on schema drift via observability checks; and (4) Once fixed, replay affected partitions from Bronze idempotently.' },
+          { q: 'How do you handle a 6-month historical backfill without breaking production SLAs or blowing the budget?', a: 'Isolate backfill compute (separate Snowflake warehouse or Airflow pool with capped concurrency), process in date-chunked batches (e.g., 7 days at a time), write to isolated staging partitions or Zero-Copy Clone first, validate row counts/checksums, then atomically swap or MERGE.' },
+          { q: 'What are the 5 pillars of Data Observability?', a: '<strong>Freshness</strong> (is data on time?), <strong>Volume</strong> (are row counts within expected bounds?), <strong>Schema</strong> (did columns/types change?), <strong>Distribution</strong> (null rates, value ranges), and <strong>Lineage</strong> (what breaks downstream if this table fails?).' }
+        ],
+        exercise: 'Integrate your batch + streaming modules into one flagship GitHub capstone with Docker setup, CI/CD, and architecture diagrams. Link it from <code>timbal.dev</code>, run 5 timed mock interviews, and publish <strong>End-to-End Data Engineering Capstone</strong>.',
+        dod: [
+          'Capstone repository is reproducible, tested in CI, and linked from timbal.dev & resume.',
+          'Can lead a 45-minute batch + streaming system design interview covering SLAs, replay, and cost.',
+          'Completed mock interviews and documented 6 quantified STAR behavioral stories.'
+        ],
+        refs: [
+          { label: 'Designing Data-Intensive Applications (Reference)', url: 'https://dataintensive.net/' },
+          { label: 'Fundamentals of Data Engineering (O\'Reilly)', url: 'https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/' }
+        ]
+      }
+    ];
+
+    /* ========================================================================
+       2. STATE MANAGEMENT (localStorage persisted)
+       ======================================================================== */
+    const STORAGE_KEYS = {
+      theme: 'timbal_theme_v1',
+      dod: 'timbal_dod_v1',
+      jobs: 'timbal_jobs_v1',
+      timetableMode: 'timbal_tt_mode_v1',
+      newsletter: 'timbal_newsletter_v1'
+    };
+
+    const state = {
+      currentView: 'home',
+      theme: localStorage.getItem(STORAGE_KEYS.theme) || 'dark',
+      dodChecked: JSON.parse(localStorage.getItem(STORAGE_KEYS.dod) || '{}'),
+      timetableMode: localStorage.getItem(STORAGE_KEYS.timetableMode) || 'fulltime',
+      jobs: JSON.parse(localStorage.getItem(STORAGE_KEYS.jobs) || 'null') || [
+        {
+          id: 'job-1', company: 'Stripe', role: 'Data Engineer, Payments',
+          link: 'https://stripe.com/jobs', date: '2026-11-20', stage: 'Technical',
+          skills: 'SQL, PySpark, Airflow, Iceberg', feedback: 'Strong SQL window functions; review Spark skew salting.',
+          nextAction: 'Prepare System Design round (Dec 3)'
+        },
+        {
+          id: 'job-2', company: 'Databricks', role: 'Senior Data Engineer',
+          link: 'https://databricks.com/company/careers', date: '2026-11-24', stage: 'Screening',
+          skills: 'Delta Lake, Photon, dbt, Terraform', feedback: 'Recruiter call positive; shared timbal.dev portfolio.',
+          nextAction: 'Complete timed Python + PySpark assessment'
+        }
+      ],
+      editingJobId: null,
+      interviewFilter: 'all'
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+      localStorage.setItem(STORAGE_KEYS.dod, JSON.stringify(state.dodChecked));
+      localStorage.setItem(STORAGE_KEYS.jobs, JSON.stringify(state.jobs));
+      localStorage.setItem(STORAGE_KEYS.timetableMode, state.timetableMode);
+    }
+
+    /* ========================================================================
+       3. UTILITIES: SYNTAX HIGHLIGHTING, CLIPBOARD, TOAST
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightCode(code, lang) {
+      let html = escapeHtml(code);
+      // Strings
+      html = html.replace(/(&quot;[^&]*?&quot;|'[^']*?'|"[^"]*?")/g, '<span class="tok-str">$1</span>');
+      // Comments
+      if (lang === 'sql') {
+        html = html.replace(/(--[^\n]*)/g, '<span class="tok-com">$1</span>');
+        html = html.replace(/\b(SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|ON|GROUP BY|ORDER BY|HAVING|WITH|RECURSIVE|UNION ALL|AS|OVER|PARTITION BY|ROWS|BETWEEN|PRECEDING|CURRENT ROW|AND|OR|NOT|EXISTS|IN|CASE|WHEN|THEN|END|UPDATE|SET|INSERT INTO|MERGE INTO|USING|MATCHED|CREATE TABLE|IF NOT EXISTS|QUALIFY|OPTIMIZE|VACUUM|RETAIN|HOURS|CLUSTER BY|USING DELTA|DISTINCT|IS)\b/g, '<span class="tok-kw">$1</span>');
+      } else if (lang === 'python') {
+        html = html.replace(/(#[^\n]*)/g, '<span class="tok-com">$1</span>');
+        html = html.replace(/\b(import|from|class|def|return|yield|for|in|if|elif|else|while|try|except|finally|raise|continue|break|with|as|True|False|None|not|and|or)\b/g, '<span class="tok-kw">$1</span>');
+      } else if (lang === 'yaml') {
+        html = html.replace(/(#[^\n]*)/g, '<span class="tok-com">$1</span>');
+        html = html.replace(/^(\s*[a-zA-Z0-9_-]+:)/gm, '<span class="tok-fn">$1</span>');
+      }
+      return html;
+    }
+
+    function copyCodeBlock(btn) {
+      const pre = btn.closest('.code-block').querySelector('pre');
+      const text = pre.innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        showToast('Code copied to clipboard');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+      } catch (e) {
+        showToast('Press Ctrl+C to copy');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ========================================================================
+       4. PROGRESS CALCULATIONS
+       ======================================================================== */
+    function getWeekProgress(week) {
+      const total = week.dod.length;
+      let done = 0;
+      week.dod.forEach((_, idx) => {
+        if (state.dodChecked[`${week.id}-dod-${idx}`]) done++;
+      });
+      return { done, total, complete: done === total && total > 0 };
+    }
+
+    function getOverallProgress() {
+      let total = 0, done = 0, weeksDone = 0;
+      WEEKS_DATA.forEach(w => {
+        const p = getWeekProgress(w);
+        total += p.total;
+        done += p.done;
+        if (p.complete) weeksDone++;
+      });
+      return { done, total, weeksDone, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function updateProgressWidgets() {
+      const p = getOverallProgress();
+      const txt = document.getElementById('tocProgressText');
+      const fill = document.getElementById('tocProgressFill');
+      if (txt) txt.textContent = `${p.done} of ${p.total} milestones (${p.pct}%) • ${p.weeksDone}/12 weeks`;
+      if (fill) fill.style.width = `${p.pct}%`;
+      renderSidebar();
+    }
+
+    /* ========================================================================
+       5. SIDEBAR & TOPBAR RENDERING
+       ======================================================================== */
+    function renderSidebar() {
+      const groups = [
+        {
+          title: 'Overview',
+          items: [
+            { id: 'home', label: 'Home & 12-Week Roadmap', badge: 'START' },
+            { id: 'timetable', label: 'Study Timetable & Cadence', badge: 'PLAN' },
+            { id: 'job-os', label: 'Job Search OS & Tracker', badge: 'JOBS' },
+            { id: 'interview-hub', label: 'All Interview Q&As (48)', badge: 'PREP' }
+          ]
+        },
+        { title: 'Month 1 — Interview Gatekeepers', weeks: WEEKS_DATA.filter(w => w.month === 1) },
+        { title: 'Month 2 — Cloud, Lakehouse & Orch.', weeks: WEEKS_DATA.filter(w => w.month === 2) },
+        { title: 'Month 3 — Streaming, CI/CD & Capstone', weeks: WEEKS_DATA.filter(w => w.month === 3) }
+      ];
+
+      let html = '';
+      groups.forEach(g => {
+        html += `<div class="nav-group">
+          <button class="nav-group-header" onclick="this.parentElement.classList.toggle('collapsed')">
+            <span>${g.title}</span>
+            <svg class="chevron" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-group-items">`;
+
+        if (g.items) {
+          g.items.forEach(it => {
+            const active = state.currentView === it.id ? 'active' : '';
+            html += `<button class="nav-item ${active}" onclick="navigate('${it.id}')">
+              <span class="nav-item-left"><span class="week-pill">${it.badge}</span><span class="nav-item-label">${it.label}</span></span>
+            </button>`;
+          });
+        } else {
+          g.weeks.forEach(w => {
+            const active = state.currentView === w.id ? 'active' : '';
+            const prog = getWeekProgress(w);
+            let statusHtml = '';
+            if (prog.complete) statusHtml = `<span class="done-dot complete" title="Week complete">✓</span>`;
+            else if (prog.done > 0) statusHtml = `<span class="done-dot partial">${prog.done}/${prog.total}</span>`;
+            html += `<button class="nav-item ${active}" onclick="navigate('${w.id}')">
+              <span class="nav-item-left"><span class="week-pill">W${w.num}</span><span class="nav-item-label">${w.shortTitle}</span></span>
+              ${statusHtml}
+            </button>`;
+          });
+        }
+        html += `</div></div>`;
+      });
+
+      document.getElementById('sidebar').innerHTML = html;
+
+      // Sync topbar active tab
+      document.querySelectorAll('.top-tab').forEach(btn => {
+        const tab = btn.dataset.tab;
+        const isNotes = state.currentView.startsWith('week-');
+        const isActive =
+          (tab === 'home' && state.currentView === 'home') ||
+          (tab === 'notes' && isNotes) ||
+          (tab === 'timetable' && (state.currentView === 'timetable' || state.currentView === 'job-os')) ||
+          (tab === 'interview-hub' && state.currentView === 'interview-hub');
+        btn.classList.toggle('active', isActive);
+      });
+    }
+
+    function buildToc() {
+      const headings = document.querySelectorAll('#contentArea h2.section-heading');
+      const tocList = document.getElementById('tocList');
+      if (!headings.length) {
+        tocList.innerHTML = '<li style="font-size:0.78rem; color:var(--text-muted);">Overview page</li>';
+        return;
+      }
+      tocList.innerHTML = Array.from(headings).map(h => {
+        const id = h.id || h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        h.id = id;
+        const cleanText = h.textContent.replace(/^\d+\s*/, '').trim();
+        return `<li><a class="toc-link" href="#${id}">${cleanText}</a></li>`;
+      }).join('');
+    }
+
+    /* ========================================================================
+       6. SHARED NEWSLETTER COMPONENT
+       ======================================================================== */
+    function renderNewsletterSection() {
+      const subscribed = localStorage.getItem(STORAGE_KEYS.newsletter);
+      return `
+        <section class="newsletter-box" id="newsletter-section">
+          <div style="flex:1; min-width:250px;">
+            <span class="badge indigo" style="margin-bottom:0.45rem;">Weekly Dispatch • @timbal.dev</span>
+            <h3 style="margin:0 0 0.3rem; font-size:1.15rem;">Timbal Weekly Data Engineering Dispatch</h3>
+            <p style="margin:0; font-size:0.87rem; color:var(--text-secondary);">
+              One deep-dive architecture note, 2 real SQL/PySpark interview drills, and job-search tactics every Sunday. Zero fluff.
+            </p>
+          </div>
+          ${subscribed ? `
+            <div class="callout tip" style="margin:0; min-width:260px;">
+              <span class="callout-title">You're subscribed!</span>
+              Confirmed for <code>${escapeHtml(subscribed)}</code>. Ready to wire to Beehiiv / Kit / Buttondown.
+            </div>
+          ` : `
+            <form class="newsletter-form" onsubmit="handleNewsletterSubmit(event)">
+              <input type="email" id="newsletterEmail" class="input" placeholder="you@company.com" required aria-label="Email address" />
+              <button type="submit" class="btn-cta">Join Free</button>
+            </form>
+          `}
+        </section>`;
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletterEmail').value.trim();
+      if (!email) return;
+      localStorage.setItem(STORAGE_KEYS.newsletter, email);
+      showToast('Subscribed to Timbal Weekly Dispatch!');
+      renderCurrentView();
+    }
+
+    function scrollToNewsletter() {
+      const el = document.getElementById('newsletter-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+       7. PAGE VIEWS: HOME, WEEK NOTES, TIMETABLE, JOB OS, INTERVIEW HUB
+       ======================================================================== */
+    function renderHomeView() {
+      const p = getOverallProgress();
+      const phases = [
+        { phase: 'Interview Gatekeepers', weeks: 'Weeks 1–4', badge: 'indigo', outcome: 'Strong SQL, Python, dimensional modeling, and PySpark internals; resume & portfolio ready for Week 5 screens.' },
+        { phase: 'Cloud & Modern Data Stack', weeks: 'Weeks 5–8', badge: 'cyan', outcome: 'Production AWS pipelines, Delta/Iceberg Lakehouse, Snowflake + dbt, and Apache Airflow 3.x orchestration.' },
+        { phase: 'Streaming, DataOps & Delivery', weeks: 'Weeks 9–12', badge: 'green', outcome: 'Kafka + Structured Streaming, CI/CD with Terraform & GitHub Actions, flagship capstone, and interview sprint.' }
+      ];
+
+      return `
+        <div class="hero-card">
+          <span class="hero-eyebrow">timbal.dev • Docs-as-Code Learning Portal</span>
+          <h1 class="page-title">12-Week Data Engineering Skill Acquisition &amp; Job Roadmap</h1>
+          <p class="page-subtitle">
+            Treat learning, structured note-taking, and publishing as one continuous pipeline: understand internals, build practical labs, commit to Git, and ship interview-ready notes. Prioritizes SQL, Python, modeling, and PySpark so technical screens begin by <strong>Week 5</strong>.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.25rem;">
+            <button class="btn-cta" onclick="navigate('week-1')">Start Week 1: SQL →</button>
+            <button class="btn-secondary" onclick="navigate('timetable')">Daily Timetable</button>
+            <button class="btn-secondary" onclick="navigate('job-os')">Job Search Tracker</button>
+            <button class="btn-secondary" onclick="navigate('interview-hub')">48 Interview Q&amp;As</button>
+          </div>
+          <div style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:var(--radius-md); padding:0.9rem 1.05rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:0.45rem;">
+              <strong>Your 12-Week Progress</strong>
+              <span style="color:var(--accent); font-family:var(--font-mono); font-weight:700;">${p.pct}% (${p.done}/${p.total} milestones • ${p.weeksDone}/12 weeks)</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${p.pct}%;"></div></div>
+          </div>
+        </div>
+
+        <h2 class="section-heading" id="roadmap-glance"><span class="sec-num">01</span> Roadmap at a Glance</h2>
+        <div class="grid-3">
+          ${phases.map(ph => `
+            <div class="card">
+              <span class="badge ${ph.badge}">${ph.weeks}</span>
+              <h3 style="margin:0.6rem 0 0.35rem; font-size:1.02rem;">${ph.phase}</h3>
+              <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">${ph.outcome}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <h2 class="section-heading" id="all-modules"><span class="sec-num">02</span> All 12 Weekly Study Modules</h2>
+        <div class="grid-3">
+          ${WEEKS_DATA.map(w => {
+            const wp = getWeekProgress(w);
+            return `
+              <div class="card card-clickable" onclick="navigate('${w.id}')">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span class="badge ${w.month===1?'indigo':w.month===2?'cyan':'green'}">Week ${w.num}</span>
+                  ${wp.complete ? '<span class="badge green">✓ Done</span>' : `<span style="font-size:0.74rem; color:var(--text-muted); font-family:var(--font-mono);">${wp.done}/${wp.total}</span>`}
+                </div>
+                <h3 style="margin:0 0 0.3rem; font-size:0.98rem;">${w.shortTitle}</h3>
+                <p style="margin:0 0 0.65rem; font-size:0.82rem; color:var(--text-secondary); line-height:1.45;">${w.tagline}</p>
+                <div style="font-size:0.78rem; color:var(--accent); font-weight:600;">Read ${w.guideTitle} →</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <h2 class="section-heading" id="core-pipeline"><span class="sec-num">03</span> The 7-Part Note Standard</h2>
+        <div class="card">
+          <p style="margin-top:0; font-size:0.9rem; color:var(--text-secondary);">
+            Every weekly module in <code>timbal.dev</code> follows a battle-tested engineering template so each page doubles as both deep study material and a public portfolio piece:
+          </p>
+          <div class="grid-4">
+            <div class="pitfall-card"><div class="pitfall-tag">1–2. Intuition &amp; Internals</div><p>The problem it solves, architecture diagrams, and under-the-hood mechanics.</p></div>
+            <div class="pitfall-card"><div class="pitfall-tag">3–4. Code &amp; Trade-offs</div><p>Copy-ready production SQL/Python/Spark/YAML and cost/latency pitfalls.</p></div>
+            <div class="pitfall-card"><div class="pitfall-tag">5. Interview Corner</div><p>Scenario-based Q&amp;As with expandable senior-level technical answers.</p></div>
+            <div class="pitfall-card"><div class="pitfall-tag">6–7. Lab &amp; DoD</div><p>Hands-on exercise, interactive Definition of Done tracker, and official docs.</p></div>
+          </div>
+        </div>
+
+        ${renderNewsletterSection()}
+      `;
+    }
+
+    function renderWeekView(week) {
+      const idx = WEEKS_DATA.findIndex(w => w.id === week.id);
+      const prev = idx > 0 ? WEEKS_DATA[idx - 1] : null;
+      const next = idx < WEEKS_DATA.length - 1 ? WEEKS_DATA[idx + 1] : null;
+      const wp = getWeekProgress(week);
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem; margin-bottom:0.75rem;">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span class="badge indigo">Month ${week.month}</span>
+            <span class="badge cyan">Week ${week.num} of 12</span>
+            <span class="badge ${wp.complete ? 'green' : 'amber'}">${wp.complete ? '✓ Completed' : `${wp.done}/${wp.total} DoD Checked`}</span>
+          </div>
+          <button class="btn-secondary" onclick="toggleAllWeekDod('${week.id}')">
+            ${wp.complete ? 'Unmark Week' : '✓ Mark Week Complete'}
+          </button>
+        </div>
+
+        <h1 class="page-title">${week.title}</h1>
+        <p class="page-subtitle">${week.tagline}</p>
+
+        <!-- 1. The Problem It Solves -->
+        <h2 class="section-heading" id="problem"><span class="sec-num">1</span> The Problem It Solves</h2>
+        <div class="callout">
+          <span class="callout-title">Engineering Intuition</span>
+          ${week.problem}
+        </div>
+
+        <!-- 2. Under the Hood -->
+        <h2 class="section-heading" id="under-the-hood"><span class="sec-num">2</span> Under the Hood</h2>
+        <div class="card">
+          <ul style="margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.65rem; font-size:0.93rem;">
+            ${week.underTheHood.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        ${week.diagramSvg ? `
+          <div class="diagram-box">
+            ${week.diagramSvg}
+            <div class="diagram-caption">${week.diagramCaption}</div>
+          </div>
+        ` : ''}
+
+        ${week.extraTable ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${week.extraTable.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${week.extraTable.rows.map(r => `<tr>${r.map((c, i) => `<td>${i===0 ? `<strong>${c}</strong>` : c}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+
+        <!-- 3. Production Code and Patterns -->
+        <h2 class="section-heading" id="production-code"><span class="sec-num">3</span> Production Code &amp; Patterns</h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span>${week.codeTitle} (${week.codeLang.toUpperCase()})</span>
+            <button class="copy-btn" onclick="copyCodeBlock(this)">Copy</button>
+          </div>
+          <pre><code>${highlightCode(week.code, week.codeLang)}</code></pre>
+        </div>
+
+        <!-- 4. Common Pitfalls & Trade-offs -->
+        <h2 class="section-heading" id="pitfalls"><span class="sec-num">4</span> Common Pitfalls &amp; Trade-offs</h2>
+        <div class="grid-2">
+          ${week.pitfalls.map(pt => `
+            <div class="pitfall-card">
+              <div class="pitfall-tag">${pt.tag}</div>
+              <p>${pt.text}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 5. Interview Corner -->
+        <h2 class="section-heading" id="interview-corner"><span class="sec-num">5</span> Interview Corner</h2>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">Click any scenario question to reveal a concise, senior-level answer.</p>
+        <div class="qa-list">
+          ${week.qa.map((item, i) => `
+            <div class="qa-card">
+              <button class="qa-q" onclick="this.parentElement.classList.toggle('open')">
+                <span>Q${i+1}. ${item.q}</span>
+                <span class="qa-icon">+</span>
+              </button>
+              <div class="qa-a">${item.a}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 6. Hands-on Exercise & Definition of Done -->
+        <h2 class="section-heading" id="hands-on"><span class="sec-num">6</span> Hands-on Exercise &amp; Definition of Done</h2>
+        <div class="callout tip">
+          <span class="callout-title">Weekly Lab Deliverable — ${week.guideTitle}</span>
+          ${week.exercise}
+        </div>
+        <div class="dod-list">
+          ${week.dod.map((d, i) => {
+            const key = `${week.id}-dod-${i}`;
+            const checked = !!state.dodChecked[key];
+            return `
+              <label class="dod-item ${checked ? 'checked' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDod('${key}')" />
+                <span style="font-size:0.9rem;">${d}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- 7. References -->
+        <h2 class="section-heading" id="references"><span class="sec-num">7</span> Official References</h2>
+        <div class="card">
+          <ul style="margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.4rem; font-size:0.9rem;">
+            ${week.refs.map(r => `<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label} ↗</a></li>`).join('')}
+          </ul>
+        </div>
+
+        <!-- Prev / Next Pager -->
+        <div class="pager">
+          ${prev ? `<button class="pager-btn" onclick="navigate('${prev.id}')"><span class="pager-label">← Previous Week</span><span class="pager-title">Week ${prev.num}: ${prev.shortTitle}</span></button>` : `<div></div>`}
+          ${next ? `<button class="pager-btn next" onclick="navigate('${next.id}')"><span class="pager-label">Next Week →</span><span class="pager-title">Week ${next.num}: ${next.shortTitle}</span></button>` : `<button class="pager-btn next" onclick="navigate('job-os')"><span class="pager-label">Next Step →</span><span class="pager-title">Job Search OS &amp; Tracker</span></button>`}
+        </div>
+
+        ${renderNewsletterSection()}
+      `;
+    }
+
+    function renderTimetableView() {
+      const isFull = state.timetableMode === 'fulltime';
+      const blocks = isFull ? [
+        { b: '1. Concepts & Internals', d: '90 min', act: 'Study architecture, official docs, and underlying mechanics.', out: 'Rough notes on why a design exists, when it shines, and where it fails.' },
+        { b: '2. Hands-on Labs & Coding', d: '120 min', act: 'Build the weekly lab + 30-minute timed SQL/Python/PySpark drills.', out: 'Working code and unit tests committed to GitHub.' },
+        { b: '3. Notes to Website', d: '60 min', act: 'Convert rough notes into polished Markdown using the 7-part template.', out: 'One teachable sub-page published on timbal.dev every 1–2 days.' },
+        { b: '4. Job Hunt & Interview Prep', d: '45–60 min', act: 'Resume tailoring, applications, outreach, and mock system design.', out: 'Updated application tracker and documented interview feedback.' }
+      ] : [
+        { b: '1. Concepts & Internals', d: '45 min', act: 'Focused deep dive into one core internal mechanic or doc page.', out: 'Structured bullet notes with key trade-offs.' },
+        { b: '2. Hands-on Labs & Coding', d: '60 min', act: 'Incremental lab build + 20-minute timed SQL/Python drill.', out: 'Daily meaningful Git commit.' },
+        { b: '3. Notes to Website', d: '30 min', act: 'Polish 1 section of the weekly guide and push to GitHub Pages.', out: 'Weekly guide shipped by Saturday.' },
+        { b: '4. Job Hunt & Interview Prep', d: '25–30 min', act: '2–3 targeted applications + explain 1 concept aloud.', out: 'Consistent weekly pipeline momentum.' }
+      ];
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <h1 class="page-title" style="margin-bottom:0.25rem;">Study Timetable &amp; Weekly Cadence</h1>
+            <p class="page-subtitle" style="margin:0;">Switch between the Full-Time Sprint (5h/day) and Working Professional (2.5–3h/day) schedules.</p>
+          </div>
+          <div class="segmented">
+            <button class="seg-btn ${isFull ? 'active' : ''}" onclick="setTimetableMode('fulltime')">Full-Time (5h/day)</button>
+            <button class="seg-btn ${!isFull ? 'active' : ''}" onclick="setTimetableMode('working')">Working Pro (2.5–3h)</button>
+          </div>
+        </div>
+
+        <h2 class="section-heading" id="daily-blocks"><span class="sec-num">01</span> 4-Block Daily Schedule</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Block</th><th>Duration</th><th>Activity</th><th>Required Output</th></tr></thead>
+            <tbody>
+              ${blocks.map(bl => `<tr><td><strong>${bl.b}</strong></td><td><span class="badge indigo">${bl.d}</span></td><td>${bl.act}</td><td>${bl.out}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="section-heading" id="weekly-cadence"><span class="sec-num">02</span> Mon–Sun Weekly Cadence</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Day</th><th>Focus</th><th>Expected Result</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mon – Thu</strong></td><td>Follow the four-block daily schedule</td><td>Cover core concepts and build the weekly lab incrementally.</td></tr>
+              <tr><td><strong>Friday</strong></td><td>Integration Day</td><td>Connect the week's lab into a realistic mini-pipeline + architecture diagram.</td></tr>
+              <tr><td><strong>Saturday</strong></td><td>Publish &amp; Mock Interview</td><td>Ship completed module to timbal.dev, share LinkedIn breakdown, take 60-min mock.</td></tr>
+              <tr><td><strong>Sunday</strong></td><td>Spaced Repetition &amp; Rest</td><td>Light review of weak topics, update revision list, prevent burnout.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="section-heading" id="success-metrics"><span class="sec-num">03</span> 12-Week Success Metrics</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Area</th><th>12-Week Outcome Target</th></tr></thead>
+            <tbody>
+              <tr><td><strong>SQL &amp; Python</strong></td><td>40+ medium/hard SQL patterns + tested API-to-Parquet utility with pytest.</td></tr>
+              <tr><td><strong>Modeling &amp; PySpark</strong></td><td>Documented Star Schema with SCD2 + Before/After Spark UI performance case study.</td></tr>
+              <tr><td><strong>Cloud, Lakehouse &amp; dbt</strong></td><td>Event-driven AWS pipeline, Bronze/Silver/Gold lakehouse, Snowflake + dbt incremental &amp; SCD2.</td></tr>
+              <tr><td><strong>Airflow, Kafka &amp; Streaming</strong></td><td>Airflow 3 asset-driven DAGs, Kafka producer/consumer + DLQ, checkpointed Structured Streaming.</td></tr>
+              <tr><td><strong>DataOps &amp; Portfolio</strong></td><td>Automated CI/CD (ruff, sqlfluff, pytest, Terraform), live timbal.dev site, and flagship capstone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:1.5rem;">
+          <button class="btn-cta" onclick="navigate('job-os')">Open Interactive Job Application Tracker →</button>
+        </div>
+        ${renderNewsletterSection()}
+      `;
+    }
+
+    function renderJobOsView() {
+      const stageColors = {
+        'Applied': 'indigo', 'Screening': 'cyan', 'Technical': 'amber',
+        'Managerial': 'amber', 'Offer': 'green', 'Rejected': 'rose'
+      };
+      const editJob = state.editingJobId ? state.jobs.find(j => j.id === state.editingJobId) : null;
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <h1 class="page-title" style="margin-bottom:0.25rem;">Job Search OS &amp; Application Tracker</h1>
+            <p class="page-subtitle" style="margin:0;">Start interviewing by Week 5. All applications are saved locally in your browser with 1-click CSV export.</p>
+          </div>
+          <button class="btn-secondary" onclick="exportJobsCSV()">↓ Export CSV</button>
+        </div>
+
+        <h2 class="section-heading" id="add-application"><span class="sec-num">01</span> ${editJob ? 'Edit Application' : 'Log New Application'}</h2>
+        <form class="card" onsubmit="saveJobApplication(event)">
+          <div class="grid-3" style="margin-bottom:0.75rem;">
+            <input class="input" id="jobCompany" placeholder="Company (e.g., Databricks)" value="${editJob ? escapeHtml(editJob.company) : ''}" required />
+            <input class="input" id="jobRole" placeholder="Role (e.g., Senior Data Engineer)" value="${editJob ? escapeHtml(editJob.role) : ''}" required />
+            <select class="input" id="jobStage">
+              ${['Applied','Screening','Technical','Managerial','Offer','Rejected'].map(s => `<option value="${s}" ${editJob && editJob.stage===s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid-3" style="margin-bottom:0.75rem;">
+            <input class="input" id="jobSkills" placeholder="Core Skills (SQL, Spark, dbt...)" value="${editJob ? escapeHtml(editJob.skills) : ''}" />
+            <input class="input" id="jobFeedback" placeholder="Interview Feedback / Questions Asked" value="${editJob ? escapeHtml(editJob.feedback) : ''}" />
+            <input class="input" id="jobNext" placeholder="Next Action / Follow-up Date" value="${editJob ? escapeHtml(editJob.nextAction) : ''}" />
+          </div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <input class="input" id="jobLink" placeholder="Job Link URL (optional)" value="${editJob ? escapeHtml(editJob.link) : ''}" />
+            <button type="submit" class="btn-cta">${editJob ? 'Update Application' : '+ Add Application'}</button>
+            ${editJob ? `<button type="button" class="btn-secondary" onclick="cancelEditJob()">Cancel</button>` : ''}
+          </div>
+        </form>
+
+        <h2 class="section-heading" id="tracker-table"><span class="sec-num">02</span> Active Pipeline (${state.jobs.length})</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Company &amp; Role</th><th>Stage</th><th>Core Skills</th><th>Feedback &amp; Next Action</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${state.jobs.length ? state.jobs.map(j => `
+                <tr>
+                  <td>
+                    <strong>${escapeHtml(j.company)}</strong><br/>
+                    <span style="font-size:0.82rem; color:var(--text-secondary);">${escapeHtml(j.role)}</span>
+                    ${j.link ? `<br/><a href="${escapeHtml(j.link)}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;">Job Posting ↗</a>` : ''}
+                  </td>
+                  <td><span class="badge ${stageColors[j.stage] || 'indigo'}">${escapeHtml(j.stage)}</span><div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(j.date || '')}</div></td>
+                  <td style="font-size:0.82rem;">${escapeHtml(j.skills || '—')}</td>
+                  <td style="font-size:0.82rem;">
+                    <div><strong>Feedback:</strong> ${escapeHtml(j.feedback || '—')}</div>
+                    <div style="color:var(--accent); margin-top:3px;"><strong>Next:</strong> ${escapeHtml(j.nextAction || '—')}</div>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn-secondary" style="padding:0.28rem 0.55rem; font-size:0.76rem;" onclick="editJob('${j.id}')">Edit</button>
+                    <button class="btn-secondary" style="padding:0.28rem 0.55rem; font-size:0.76rem; color:var(--rose);" onclick="deleteJob('${j.id}')">Delete</button>
+                  </td>
+                </tr>
+              `).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1.5rem;">No applications logged yet. Add your first target role above!</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        ${renderNewsletterSection()}
+      `;
+    }
+
+    function renderInterviewHubView() {
+      const f = state.interviewFilter;
+      const filteredWeeks = f === 'all' ? WEEKS_DATA : WEEKS_DATA.filter(w => w.id === f);
+      const totalQ = filteredWeeks.reduce((acc, w) => acc + w.qa.length, 0);
+
+      return `
+        <h1 class="page-title">Interview Corner — Master Q&amp;A Bank</h1>
+        <p class="page-subtitle">48 scenario-based Senior Data Engineering interview questions across all 12 weeks. Filter by topic and test yourself aloud before revealing the answer.</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.25rem;">
+          <button class="btn-secondary ${f==='all' ? 'active' : ''}" style="${f==='all' ? 'background:var(--accent-strong); color:#fff; border-color:var(--accent-strong);' : ''}" onclick="setInterviewFilter('all')">All 12 Weeks (48)</button>
+          ${WEEKS_DATA.map(w => `
+            <button class="btn-secondary" style="padding:0.35rem 0.65rem; font-size:0.78rem; ${f===w.id ? 'background:var(--accent-strong); color:#fff; border-color:var(--accent-strong);' : ''}" onclick="setInterviewFilter('${w.id}')">W${w.num}: ${w.shortTitle.split('&')[0].trim()}</button>
+          `).join('')}
+        </div>
+
+        <p style="font-size:0.84rem; color:var(--text-muted);">Showing <strong>${totalQ}</strong> scenario questions.</p>
+
+        ${filteredWeeks.map(w => `
+          <h2 class="section-heading" id="qa-${w.id}"><span class="sec-num">W${w.num}</span> ${w.shortTitle}</h2>
+          <div class="qa-list">
+            ${w.qa.map((item, i) => `
+              <div class="qa-card">
+                <button class="qa-q" onclick="this.parentElement.classList.toggle('open')">
+                  <span>${item.q}</span>
+                  <span class="qa-icon">+</span>
+                </button>
+                <div class="qa-a">${item.a}</div>
+              </div>
+            `).join('')}
+          </div>
+        `).join('')}
+        ${renderNewsletterSection()}
+      `;
+    }
+
+    /* ========================================================================
+       8. INTERACTIONS: NAVIGATION, DOD, TIMETABLE, JOB CRUD, SEARCH, MODALS
+       ======================================================================== */
+    function navigate(viewId, updateHash = true) {
+      state.currentView = viewId;
+      if (updateHash && window.location.hash !== '#' + viewId) {
+        history.pushState(null, '', '#' + viewId);
+      }
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      closeMobileDrawer();
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('contentArea');
+      if (state.currentView === 'home') container.innerHTML = renderHomeView();
+      else if (state.currentView === 'timetable') container.innerHTML = renderTimetableView();
+      else if (state.currentView === 'job-os') container.innerHTML = renderJobOsView();
+      else if (state.currentView === 'interview-hub') container.innerHTML = renderInterviewHubView();
+      else {
+        const week = WEEKS_DATA.find(w => w.id === state.currentView) || WEEKS_DATA[0];
+        container.innerHTML = renderWeekView(week);
+      }
+      updateProgressWidgets();
+      buildToc();
+    }
+
+    function toggleDod(key) {
+      state.dodChecked[key] = !state.dodChecked[key];
+      saveState();
+      renderCurrentView();
+    }
+
+    function toggleAllWeekDod(weekId) {
+      const week = WEEKS_DATA.find(w => w.id === weekId);
+      const wp = getWeekProgress(week);
+      const target = !wp.complete;
+      week.dod.forEach((_, idx) => { state.dodChecked[`${weekId}-dod-${idx}`] = target; });
+      saveState();
+      showToast(target ? `Week ${week.num} marked complete!` : `Week ${week.num} unmarked`);
+      renderCurrentView();
+    }
+
+    function setTimetableMode(mode) {
+      state.timetableMode = mode;
+      saveState();
+      renderCurrentView();
+    }
+
+    function setInterviewFilter(val) {
+      state.interviewFilter = val;
+      renderCurrentView();
+    }
+
+    /* Job Tracker CRUD */
+    function saveJobApplication(e) {
+      e.preventDefault();
+      const payload = {
+        id: state.editingJobId || ('job-' + Date.now()),
+        company: document.getElementById('jobCompany').value.trim(),
+        role: document.getElementById('jobRole').value.trim(),
+        stage: document.getElementById('jobStage').value,
+        skills: document.getElementById('jobSkills').value.trim(),
+        feedback: document.getElementById('jobFeedback').value.trim(),
+        nextAction: document.getElementById('jobNext').value.trim(),
+        link: document.getElementById('jobLink').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      };
+      if (state.editingJobId) {
+        const idx = state.jobs.findIndex(j => j.id === state.editingJobId);
+        if (idx !== -1) state.jobs[idx] = { ...state.jobs[idx], ...payload };
+        state.editingJobId = null;
+        showToast('Application updated');
+      } else {
+        state.jobs.unshift(payload);
+        showToast('Application added to tracker');
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function editJob(id) {
+      state.editingJobId = id;
+      renderCurrentView();
+      document.getElementById('add-application').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEditJob() {
+      state.editingJobId = null;
+      renderCurrentView();
+    }
+
+    function deleteJob(id) {
+      state.jobs = state.jobs.filter(j => j.id !== id);
+      if (state.editingJobId === id) state.editingJobId = null;
+      saveState();
+      showToast('Application removed');
+      renderCurrentView();
+    }
+
+    function exportJobsCSV() {
+      const headers = ['Company', 'Role', 'Stage', 'Date', 'Core Skills', 'Feedback', 'Next Action', 'Link'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = [headers.join(','), ...state.jobs.map(j => [j.company, j.role, j.stage, j.date, j.skills, j.feedback, j.nextAction, j.link].map(esc).join(','))];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'timbal-job-applications.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV tracker');
+    }
+
+    /* Global Search (Ctrl+K / Cmd+K) */
+    function openSearchModal() {
+      document.getElementById('searchModal').classList.add('open');
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      inp.focus();
+      runGlobalSearch('');
+    }
+    function closeSearchModal() { document.getElementById('searchModal').classList.remove('open'); }
+
+    function runGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const box = document.getElementById('searchResults');
+      if (!q) {
+        box.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.5rem;">Quick Jump</div>` +
+          WEEKS_DATA.slice(0, 6).map(w => `
+            <button class="search-result-item" onclick="closeSearchModal(); navigate('${w.id}');">
+              <div style="font-weight:600; font-size:0.9rem;">Week ${w.num}: ${w.shortTitle}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${w.tagline}</div>
+            </button>
+          `).join('');
+        return;
+      }
+
+      const hits = [];
+      WEEKS_DATA.forEach(w => {
+        const hay = `${w.title} ${w.tagline} ${w.problem} ${w.underTheHood.join(' ')} ${w.code}`.toLowerCase();
+        if (hay.includes(q)) {
+          hits.push({ view: w.id, title: `Week ${w.num}: ${w.shortTitle}`, type: 'Study Guide', snippet: w.tagline });
+        }
+        w.qa.forEach(qa => {
+          if (`${qa.q} ${qa.a}`.toLowerCase().includes(q)) {
+            hits.push({ view: w.id, title: qa.q, type: `W${w.num} Interview Q&A`, snippet: qa.a.replace(/<[^>]+>/g, '').slice(0, 125) + '...' });
+          }
+        });
+      });
+
+      if (!hits.length) {
+        box.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem;">No matches found for "<strong>${escapeHtml(query)}</strong>". Try "window", "skew", "iceberg", "airflow", or "kafka".</p>`;
+        return;
+      }
+      box.innerHTML = hits.slice(0, 14).map(h => `
+        <button class="search-result-item" onclick="closeSearchModal(); navigate('${h.view}');">
+          <div style="display:flex; justify-content:space-between; gap:0.5rem; align-items:center;">
+            <strong style="font-size:0.88rem;">${escapeHtml(h.title)}</strong>
+            <span class="badge indigo" style="flex-shrink:0;">${h.type}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${escapeHtml(h.snippet)}</div>
+        </button>
+      `).join('');
+    }
+
+    /* Booking Modal */
+    function openBookingModal() { document.getElementById('bookingModal').classList.add('open'); }
+    function closeBookingModal() { document.getElementById('bookingModal').classList.remove('open'); }
+    function selectBookingSlot(slotName) {
+      closeBookingModal();
+      showToast(`Selected: ${slotName} — connect your Topmate/Cal.com URL to complete booking.`);
+    }
+
+    /* Theme Toggle */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeIconSun').style.display = state.theme === 'dark' ? 'block' : 'none';
+      document.getElementById('themeIconMoon').style.display = state.theme === 'light' ? 'block' : 'none';
+    }
+
+    /* Mobile Drawer */
+    function openMobileDrawer() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+    function closeMobileDrawer() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    /* ========================================================================
+       9. BOOTSTRAP & EVENT LISTENERS
+       ======================================================================== */
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+    document.getElementById('openSearchBtn').addEventListener('click', openSearchModal);
+    document.getElementById('openBookingBtn').addEventListener('click', openBookingModal);
+    document.getElementById('searchInput').addEventListener('input', e => runGlobalSearch(e.target.value));
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+
+    // Close modals on backdrop click
+    ['searchModal', 'bookingModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) e.target.classList.remove('open');
+      });
+    });
+
+    // Global keyboard shortcuts (Ctrl/Cmd + K, Esc)
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      } else if (e.key === 'Escape') {
+        closeSearchModal();
+        closeBookingModal();
+        closeMobileDrawer();
+      }
+    });
+
+    // Hash routing support
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace('#', '') || 'home';
+      if (h !== state.currentView) navigate(h, false);
+    });
+
+    // Initial render
+    applyTheme();
+    const initialHash = window.location.hash.replace('#', '');
+    const validViews = ['home', 'timetable', 'job-os', 'interview-hub', ...WEEKS_DATA.map(w => w.id)];
+    state.currentView = validViews.includes(initialHash) ? initialHash : 'home';
+    renderCurrentView();
+  </script>
+</body>
+</html>
