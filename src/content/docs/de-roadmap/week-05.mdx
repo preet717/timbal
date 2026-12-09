@@ -1,0 +1,99 @@
+---
+title: "Week 5 — AWS for Data Engineers"
+description: "Design secure, cost-controlled, event-driven AWS data pipelines with S3, IAM, Lambda, Glue, EMR, Athena, Redshift, and Step Functions."
+sidebar:
+  order: 5
+  label: "W5: AWS for Data Engineers"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Moving from local scripts to AWS introduces IAM permission sprawl, surprise NAT Gateway/Athena scan bills, fragile cron jobs, and network security requirements. Senior DEs must pick the right managed service and wire them together reliably.
+
+## Under the Hood
+
+- <strong>IAM Least Privilege:</strong> Never attach `AdministratorAccess` or embed static access keys. Use IAM Roles assumed by Lambda/Glue/EMR with resource-scoped policies (specific S3 bucket prefixes and KMS keys).
+- <strong>S3 Storage &amp; Lifecycle:</strong> Partition prefixes in Hive style (`year=2026/month=11/day=28/`). Use S3 Intelligent-Tiering or Lifecycle rules to transition raw Bronze files to Glacier Instant Retrieval after 90 days.
+- <strong>Compute Selection Matrix:</strong> Use <strong>Lambda</strong> for lightweight event triggers (&lt;15 min, &lt;10 GB RAM), <strong>AWS Glue</strong> for serverless Spark ETL + central Data Catalog, <strong>EMR</strong> for heavy/custom Spark clusters with Spot instances, <strong>Athena</strong> (Trino) for serverless SQL over S3 ($5/TB scanned), and <strong>Redshift</strong> for low-latency BI warehousing.
+- <strong>Step Functions &amp; VPC Endpoints:</strong> Orchestrate multi-step retries and Dead-Letter fallback via Step Functions. Always configure an <strong>S3 Gateway VPC Endpoint</strong> (free!) so private-subnet Glue/EMR traffic to S3 bypasses expensive NAT Gateways.
+
+![Event-driven S3 → Lambda → Glue ETL → Curated Parquet → Athena architecture.](/diagrams/week-05.svg)
+
+*Event-driven S3 → Lambda → Glue ETL → Curated Parquet → Athena architecture.*
+
+## Production Reference Code
+
+```json title="aws/iam_glue_least_privilege.json"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRawBronzeOnly",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::timbal-data-lake",
+        "arn:aws:s3:::timbal-data-lake/bronze/*"
+      ]
+    },
+    {
+      "Sid": "WriteCuratedSilverOnly",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::timbal-data-lake/silver/*"
+    },
+    {
+      "Sid": "GlueCatalogAndCloudWatch",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetTable", "glue:UpdateTable", "glue:BatchCreatePartition",
+        "logs:CreateLogStream", "logs:PutLogEvents"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+## Common Pitfalls
+
+- **Cost (NAT Gateway):** Forgetting an S3 Gateway VPC Endpoint routes all Glue/EMR S3 reads through a NAT Gateway at $0.045/GB—easily costing thousands per month.
+- **Athena Scan Bills:** Querying raw uncompressed JSON in Athena scans the entire bucket. Convert to Snappy/Zstd Parquet + partition by date to cut scan costs by 90–98%.
+- **Glue Crawlers:** Crawlers are slow and can infer wrong types on schema drift. In production, manage schemas via Iceberg/Delta catalog DDL or explicit Terraform/Glue API updates.
+- **Observability:** Always attach CloudWatch Alarms on Glue job failures, Lambda errors, and Athena workgroup per-query data scan limits.
+
+## Interview Q&A
+
+<details>
+<summary><strong>When would you choose AWS Glue vs. Amazon EMR?</strong></summary>
+
+Choose <strong>AWS Glue</strong> for serverless, short-to-medium Spark ETL jobs where you want zero cluster management and fast startup. Choose <strong>EMR (or EMR Serverless)</strong> for sustained high-throughput workloads, custom Spark/Hadoop libraries, or significant cost savings via EC2 Spot instances.
+</details>
+
+<details>
+<summary><strong>What is the difference between a Gateway VPC Endpoint and an Interface VPC Endpoint?</strong></summary>
+
+<strong>Gateway Endpoints</strong> (only for S3 and DynamoDB) add a route-table entry and are <strong>completely free</strong>. <strong>Interface Endpoints</strong> (AWS PrivateLink) create an ENI with a private IP for services like Glue, Secrets Manager, and Redshift, incurring hourly + per-GB charges.
+</details>
+
+<details>
+<summary><strong>How do you optimize Amazon Athena for both speed and cost?</strong></summary>
+
+Store data in columnar <strong>Parquet/ORC</strong> compressed with Snappy/Zstd, target 128–512 MB file sizes, partition on low-cardinality filter columns (`dt`) with Partition Projection enabled, avoid `SELECT *`, and enforce per-query scan caps on Athena Workgroups.
+</details>
+
+<details>
+<summary><strong>How would you handle failures in an event-driven S3 → Lambda → Glue pipeline?</strong></summary>
+
+Route S3 events via EventBridge to Step Functions (or SQS + Lambda) with exponential retries, configure an SQS Dead-Letter Queue (DLQ) for poison events, ensure Glue jobs are idempotent (overwrite partition or MERGE), and send CloudWatch Alarms to Slack/SNS.
+</details>
+
+## Hands-On Exercise
+
+Deploy an event-driven S3 → Lambda → Glue → Athena pipeline (using AWS Free Tier / LocalStack), attach CloudWatch logging + least-privilege IAM, and publish your <strong>AWS Data Architecture Cheat Sheet</strong>.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-05" items={["Can select the right AWS service (Glue vs. EMR vs. Athena vs. Redshift vs. Lambda) for any workload.","Can explain IAM least privilege, VPC Gateway Endpoints, and Athena/S3 cost controls.","Deployed and documented an event-driven pipeline with retries and failure alerts."]} />

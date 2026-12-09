@@ -1,0 +1,1683 @@
+---
+title: "Python Part 3 — Tuples, Sets, Strings, Exceptions & Files (Days 15–22)"
+description: "Complete the core toolkit (tuples, sets), solve text and number problems, make pipelines fail gracefully with exceptions, and handle files, modules and memory safely."
+sidebar:
+  order: 3
+  label: "Python Part 3: Tuples, Strings & Files (Days 15–22)"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+| Day | Topic | Core question it answers |
+| --- | --- | --- |
+| 15 | Tuples | How do I store fixed data, return several values, and build composite keys? |
+| 16 | Sets (and frozensets) | How do I deduplicate, check membership fast, and compare datasets? |
+| 17 | Strings — basics &amp; operations | How do I clean, slice, split, join and format text (paths, file names)? |
+| 18 | Strings — problem solving &amp; data cleaning | How do I solve classic string problems and normalise messy source data? |
+| 19 | Numbers &amp; logic | How do I write prime/factorial/Fibonacci/digit logic and validate numeric input? |
+| 20 | Exception handling | How do I make pipelines fail gracefully with clear messages? |
+| 21 | Review &amp; self-test | Can I combine strings, numbers and exceptions into validation functions? |
+| 22 | File handling, modules &amp; memory awareness | How do I read/write files safely and avoid loading huge data into memory? |
+
+## Day 15 — Tuples
+
+> **Core question:** How do I store fixed data, return several values, and build composite keys?
+
+### 15.1 What is a tuple?
+
+A <strong>tuple</strong> is an <strong>ordered, immutable sequence</strong>. Once created, its items cannot be replaced, added or removed. Tuples signal clearly that data should stay <strong>fixed</strong>.
+
+```python
+db_config = ('prod-db.us-east.rds', 5439, 'prod_dw')
+print(db_config[0])         # prod-db.us-east.rds
+```
+
+➕ <strong>Creating tuples</strong>
+
+- Parentheses are optional — it is the <strong>comma</strong> that makes a tuple: `t = 1, 2, 3`.
+- Empty tuple: `()`. Convert from another iterable: `tuple([1, 2, 3])`.
+- Tuples allow duplicates and mixed types, support indexing, slicing, `len()`, `in`, iteration, `+` (concatenation) and `*` (repetition).
+- A tuple has only <strong>two methods</strong>: `count(x)` and `index(x)`.
+
+```python
+x = (1, 2, 2, 3)
+print(x.count(2))      # 2
+print(x.index(3))      # 3
+print(x[1:3])          # (2, 2)
+print(x + (4,))        # (1, 2, 2, 3, 4)
+```
+
+### 15.2 Immutability
+
+```python
+db_config = ('prod-db.us-east.rds', 5439, 'prod_dw')
+db_config[0] = 'dev-db.us-east.rds'
+```
+
+```text
+TypeError: 'tuple' object does not support item assignment
+```
+
+:::note
+✅ <strong>Clarification — immutability is "shallow".</strong> A tuple's <em>references</em> can't change, but if it contains a <strong>mutable</strong> object (e.g. a list), that inner object can still be modified: `t = (1, [2, 3]); t[1].append(4)` works → `(1, [2, 3, 4])`.
+:::
+
+### 15.3 Single-element tuple
+
+```python
+single = (42,)
+print(type(single))      # <class 'tuple'>
+print(type((42)))        # <class 'int'>   ← no comma = just an integer in parentheses
+```
+
+### 15.4 Tuple unpacking
+
+```python
+host, port, dbname = ('prod-db.us-east.rds', 5439, 'prod_dw')
+print(host)      # prod-db.us-east.rds
+print(port)      # 5439
+print(dbname)    # prod_dw
+```
+
+The number of variables must match the number of items, otherwise `ValueError` (too many/not enough values to unpack).
+
+➕ <strong>More unpacking tricks</strong>
+
+```python
+first, *rest = (1, 2, 3, 4)     # first = 1, rest = [2, 3, 4]  (starred name gets a LIST)
+_, status, *_ = ('job1', 'OK', 10, 20)   # "_" = a throwaway name by convention
+a, b = 10, 20
+a, b = b, a                      # swap: right side packs a tuple, left side unpacks it
+```
+
+### 15.5 Functions returning multiple values
+
+When a function "returns several values", Python actually returns <strong>one tuple</strong>:
+
+```python
+def get_job_result():
+    return 'SUCCEEDED', 498750, 147
+
+status, rows, duration = get_job_result()
+print(f'Status: {status}')        # Status: SUCCEEDED
+print(f'Rows: {rows}')            # Rows: 498750
+print(f'Duration: {duration}s')   # Duration: 147s
+```
+
+### 15.6 Tuples as dictionary keys — and why (hashing)
+
+```python
+cache = {}
+cache[('us-east-1', 'prod', 'v2')] = {'rows': 500000}
+print(cache)     # {('us-east-1', 'prod', 'v2'): {'rows': 500000}}
+```
+
+Dictionary keys (and set elements) must be <strong>hashable</strong>: an object must have a fixed <strong>hash value</strong> (`hash(obj)`, an integer used for fast lookup) for its whole lifetime, and equal objects must have equal hashes. Mutable containers like lists can change, so Python refuses to hash them:
+
+```python
+{[1, 2]: 'a'}      # TypeError: unhashable type: 'list'
+```
+
+:::note
+✅ <strong>Clarification:</strong> the lesson says tuples can be keys "because they are immutable". More precisely, a tuple is hashable <strong>only if all its items are hashable</strong>. `hash((1, 'a'))` works, but `hash((1, [2]))` raises `TypeError: unhashable type: 'list'`.
+:::
+
+➕ <strong>Hash facts</strong>
+
+- `hash()` of <strong>strings</strong> is randomised per Python process (security feature, `PYTHONHASHSEED`), so string hashes differ between runs. Hashes of integers and tuples of integers are stable within a Python version.
+- The tuple hashing algorithm <strong>changed in Python 3.8</strong>. For example, `hash((1, 2))` gives `-3550055125485641917` on Python 3.8+ (verified on 3.12), but the HackerRank sample shows `3713081631934410656`, a value from older Python versions. See §15.9.
+
+### 15.7 Tuple vs list
+
+| Feature | List | Tuple |
+| --- | --- | --- |
+| Syntax | `[]` | `()` |
+| Ordered | Yes | Yes |
+| Mutable | Yes | No |
+| Can change values | Yes | No |
+| Can be a dict key | No | Yes (if all items hashable) |
+| Methods | Many (`append`, `sort`, …) | Only `count`, `index` |
+| Typical use | Data that grows/changes | Fixed data, records, return values |
+
+➕ Tuples are also slightly smaller in memory than lists and signal intent ("this record shouldn't change"). For readability when a tuple has many fields, `collections.namedtuple` (or `typing.NamedTuple`) lets you use names:
+
+```python
+from collections import namedtuple
+Job = namedtuple('Job', 'name status')
+j = Job('daily_ingest', 'SUCCEEDED')
+print(j.name, j[1])      # daily_ingest SUCCEEDED
+```
+
+### 15.8 Data Engineering uses
+
+```python
+customer_schema = ('customer_id', 'customer_name', 'purchase_amount', 'country')
+for column in customer_schema:
+    print(column)
+```
+
+<strong>Use a tuple for:</strong> database configuration, coordinates, fixed schemas/column order, function return values, composite cache keys, rows returned by database drivers (e.g. `psycopg2` and `sqlite3` return rows as tuples). <strong>Use a list for:</strong> records, file paths, logs and rows collected while processing.
+
+### 15.9 Assignment worked solutions
+
+<strong>Q1 — Concepts (model points)</strong>
+
+- A tuple is an ordered, immutable sequence.
+- Unlike a list, it cannot be modified after creation.
+- Immutability protects fixed data from accidental change, communicates intent, and makes tuples hashable (when their items are).
+- Lists are mutable, so their hash could change while stored in a dictionary — hence not allowed as keys.
+- Three DE scenarios: (1) fixed database connection settings; (2) a cache/lookup keyed by `(region, env, job_name)`; (3) function results and DB rows such as `(status, rows, duration)`. (Also: fixed schema/column order.)
+
+<strong>Q2 — Unpacking</strong>
+
+```python
+# Part A
+job_result = ('daily_ingest', 'SUCCEEDED', 142, 'us-east-1')
+job_name, status, duration, region = job_result
+print(f'Job Name: {job_name}')
+print(f'Status: {status}')
+print(f'Duration: {duration}')
+print(f'Region: {region}')
+
+# Part B
+def job_summary():
+    return 'daily_ingest', 'SUCCEEDED', 498750
+
+name, status, row_count = job_summary()
+print(name, status, row_count)          # daily_ingest SUCCEEDED 498750
+
+# Part C
+job = ('daily_ingest', 'SUCCEEDED', 498750, 147)
+print(f'Job Name: {job[0]}')            # Job Name: daily_ingest
+print(f'Status: {job[1]}')              # Status: SUCCEEDED
+print(f'Rows Processed: {job[2]}')      # Rows Processed: 498750
+print(f'Duration: {job[3]} seconds')    # Duration: 147 seconds
+```
+
+<strong>Q3 — Tuple rows → dictionaries</strong>
+
+```python
+def rows_to_dicts(columns, rows):
+    return [dict(zip(columns, row)) for row in rows]
+
+columns = ['id', 'name', 'email', 'country', 'salary']
+rows = [
+    (1001, 'Priya Sharma', 'priya@example.com', 'IN', 95000.0),
+    (1002, 'John Smith',   'john@example.com',  'US', 105000.0),
+    (1003, 'Aisha Khan',   'aisha@example.com', 'UK', 88000.0),
+]
+print(rows_to_dicts(columns, rows))
+```
+
+```text
+[{'id': 1001, 'name': 'Priya Sharma', 'email': 'priya@example.com', 'country': 'IN', 'salary': 95000.0},
+ {'id': 1002, 'name': 'John Smith', 'email': 'john@example.com', 'country': 'US', 'salary': 105000.0},
+ {'id': 1003, 'name': 'Aisha Khan', 'email': 'aisha@example.com', 'country': 'UK', 'salary': 88000.0}]
+```
+
+(Printed on one line by Python; wrapped here for readability.)
+
+<em>Why dictionaries?</em> `row['email']` is self-describing, whereas `row[2]` depends on remembering column positions. Dictionaries survive column re-ordering, map directly to JSON, and make transformation/validation code easier to read and maintain. Note `zip` stops at the shorter input, so check column/value counts match.
+
+<strong>Bonus — Tuple as key</strong>
+
+```python
+job_cache = {}
+job_cache[('us-east-1', 'prod', 'daily_ingest')] = {'status': 'SUCCEEDED', 'rows': 498750}
+print(job_cache[('us-east-1', 'prod', 'daily_ingest')])
+# {'status': 'SUCCEEDED', 'rows': 498750}
+```
+
+<strong>HackerRank — Tuples</strong>
+
+```python
+n = int(input())
+integer_list = map(int, input().split())
+t = tuple(integer_list)
+print(hash(t))
+```
+
+:::caution
+⚠️ <strong>Version note:</strong> the sample output (`3713081631934410656` for `1 2`) corresponds to the pre-3.8 tuple-hash algorithm. If your local Python 3.8+ prints a different number for the same input, that is expected. If the platform's judge rejects a correct solution, check the <strong>language/version selector</strong> — this specific problem is reportedly accepted only under the interpreter whose hash values match the expected output (e.g. PyPy3). Hash values of tuples are an implementation detail and should never be relied on in real code.
+:::
+
+:::tip[Key Takeaways]
+- Tuple = ordered, immutable; comma creates it; `(42,)` for single item.
+- Unpack with `a, b, c = t`; multiple return values are tuples; swap via `a, b = b, a`.
+- Tuples are hashable (if their items are) → usable as dict keys and set items.
+- Use tuples for fixed data, lists for changing data.
+:::
+
+---
+
+## Day 16 — Sets and Frozen Sets
+
+> **Core question:** How do I deduplicate, check membership fast, and compare datasets?
+
+### 16.1 What is a set?
+
+A <strong>set</strong> is an <strong>unordered collection of unique, hashable values</strong>.
+
+```python
+ids = {101, 102, 103, 101, 102}
+print(ids)         # {101, 102, 103}
+```
+
+- Duplicates are removed automatically (a set decides "duplicate" using hash + equality).
+- No indexing/slicing: `{1, 2}[0]` → `TypeError: 'set' object is not subscriptable`.
+- Elements must be hashable: `{(1, 2)}` is fine; `{[1, 2]}` raises `TypeError`.
+- Sets are mutable (you can add/remove elements), but their elements must be immutable/hashable.
+- ⚠️ <strong>Empty set is `set()`</strong>, not `{}` (that is an empty dictionary).
+
+:::note
+✅ <strong>Clarification — order is not guaranteed.</strong> The lesson prints sets in tidy increasing order (e.g. `{103, 104, 105}`), which often happens for small integers, but <strong>Python makes no promise about set order</strong>. For example, on Python 3.12 the Day 16 bonus answer printed as `{8, 4, 7}` rather than `{4, 7, 8}`. Use `sorted(my_set)` whenever you need a stable order.
+:::
+
+### 16.2 Create a set from a list (deduplicate)
+
+```python
+records = [101, 101, 102, 103, 103, 104]
+unique_records = set(records)
+print(unique_records)     # {101, 102, 103, 104}
+```
+
+➕ `set(list)` <strong>loses the original order</strong>. To remove duplicates <strong>and keep order</strong>: `list(dict.fromkeys(records))` (dictionaries preserve insertion order since 3.7). Also: `set('hello')` → `{'h', 'e', 'l', 'o'}`.
+
+### 16.3 Fast membership checks
+
+```python
+processed_ids = {101, 102, 103}
+incoming_id = 102
+
+if incoming_id in processed_ids:
+    print("Already processed")      # ← printed
+else:
+    print("New record")
+```
+
+<strong>Why sets are faster than lists for `x in collection`:</strong> a list must compare against items one by one (O(n)); a set hashes the value and jumps (almost) directly to its slot — <strong>O(1) on average</strong> (✅ the lesson says "O(1)"; precisely, <em>average-case</em>, with a rare worst case of O(n) when many hashes collide).
+
+```python
+ids_list = list(range(1, 1000001))
+print(999999 in ids_list)      # slow: scans the list
+ids_set = set(ids_list)
+print(999999 in ids_set)       # fast: hash lookup
+```
+
+:::tip
+💡 Build the set <strong>once</strong>, then reuse it for many lookups — converting a list to a set costs O(n) each time, so don't rebuild it inside a loop.
+:::
+
+### 16.4 Set operations
+
+```python
+processed = {101, 102, 103, 104, 105}
+incoming  = {103, 104, 105, 106, 107}
+
+print(processed & incoming)    # {103, 104, 105}                         intersection
+print(processed | incoming)    # {101, 102, 103, 104, 105, 106, 107}     union
+print(processed - incoming)    # {101, 102}                              difference
+print(incoming - processed)    # {106, 107}
+print(processed ^ incoming)    # {101, 102, 106, 107}                    symmetric difference
+```
+
+| Operator | Name | Meaning | Method form |
+| --- | --- | --- | --- |
+| `&` | Intersection | In <strong>both</strong> sets | `a.intersection(b)` |
+| `\|` | Union | In <strong>either</strong> set | `a.union(b)` |
+| `-` | Difference | In `a` but <strong>not</strong> in `b` | `a.difference(b)` |
+| `^` | Symmetric difference | In one set but <strong>not both</strong> | `a.symmetric_difference(b)` |
+| `<=` / `<` | Subset / proper subset | All items of `a` are in `b` | `a.issubset(b)` |
+| `>=` / `>` | Superset / proper superset | `a` contains all of `b` | `a.issuperset(b)` |
+| — | Disjoint | No items in common | `a.isdisjoint(b)` |
+
+➕ The <strong>operators</strong> require both sides to be sets (`{1, 2} | [3]` → `TypeError`); the <strong>method</strong> forms accept any iterable (`{1, 2}.union([3, 4])` → `{1, 2, 3, 4}`).
+
+### 16.5 Other set methods ➕
+
+| Method | Effect |
+| --- | --- |
+| `add(x)` | Add one element |
+| `update(iterable)` | Add many elements |
+| `remove(x)` | Remove `x`; <strong>raises `KeyError`</strong> if missing |
+| `discard(x)` | Remove `x`; <strong>no error</strong> if missing |
+| `pop()` | Remove and return an <strong>arbitrary</strong> element |
+| `clear()` | Remove everything |
+
+<strong>Set comprehension:</strong> `{x for x in range(5) if x % 2 == 0}` → `{0, 2, 4}`.
+
+### 16.6 Frozen sets ➕ (the lesson title mentions them, but the lesson text does not cover them)
+
+A <strong>`frozenset`</strong> is the <strong>immutable, hashable</strong> version of a set.
+
+```python
+fs = frozenset({1, 2})
+print(fs)                    # frozenset({1, 2})
+print({1, 2} == fs)          # True   (same elements → equal)
+fs.add(3)                    # AttributeError: 'frozenset' object has no attribute 'add'
+print({fs: 'key'})           # {frozenset({1, 2}): 'key'}  ← usable as a dict key
+print({frozenset({1}), frozenset({1})})   # {frozenset({1})}  ← can be a set element; dedupes
+print(fs | {3})              # frozenset({1, 2, 3})  ← operations return a NEW frozenset
+```
+
+Use it when you need a set that can be a <strong>dictionary key</strong> or an <strong>element of another set</strong> (e.g. a group of columns forming a composite key), or when you want to guarantee a set of reference values is never changed.
+
+### 16.7 Data Engineering examples
+
+<strong>Find new records (incremental load)</strong>
+
+```python
+processed_ids = {101, 102, 103, 104}
+incoming_ids  = {103, 104, 105, 106}
+new_ids = incoming_ids - processed_ids
+print(new_ids)         # {105, 106}
+```
+
+<strong>Find common records (reconciliation)</strong>
+
+```python
+source_ids = {201, 202, 203, 204}
+target_ids = {203, 204, 205, 206}
+print(source_ids & target_ids)    # {203, 204}
+```
+
+➕ Sets are also used for: missing-file/partition detection, unique-value checks, and comparing column lists between schemas (`set(source_cols) - set(target_cols)`). For extremely large ID sets (hundreds of millions), holding everything in Python memory is impractical — use a SQL/Spark <strong>anti-join</strong> instead (Day 22 memory awareness).
+
+### 16.8 Assignment worked solutions
+
+<strong>Q1 — Concepts (model points)</strong> A set is an unordered collection of unique hashable elements. It removes duplicates because membership is decided by hash and equality — adding an equal element does nothing. `x in my_set` is faster because it hashes `x` and goes to the right slot (O(1) average) rather than scanning every item (O(n)). Use a set instead of a list when uniqueness, fast lookups, or comparing groups matter — e.g. checking 500,000 incoming IDs against millions of processed IDs.
+
+<strong>Q2 — Compare two sets</strong>
+
+```python
+yesterday_ids = {1001, 1002, 1003, 1004, 1005}
+today_ids     = {1003, 1004, 1005, 1006, 1007}
+
+print(yesterday_ids & today_ids)          # on both days:      {1003, 1004, 1005}
+print(today_ids - yesterday_ids)          # new today:         {1006, 1007}
+print(yesterday_ids - today_ids)          # yesterday only:    {1001, 1002}
+print(yesterday_ids | today_ids)          # all unique IDs:    {1001, 1002, 1003, 1004, 1005, 1006, 1007}
+print({1003, 1004} <= today_ids)          # True   (same as .issubset)
+```
+
+<strong>Q3 — Remove duplicates</strong>
+
+```python
+customer_ids = [101, 102, 101, 103, 104, 102, 105]
+print(set(customer_ids))      # {101, 102, 103, 104, 105}
+```
+
+<em>Why dedupe before loading:</em> duplicates inflate counts and totals, create inconsistent joins, and waste storage. In a warehouse such as <strong>Amazon Redshift</strong>, primary-key and unique constraints are <strong>informational only — they are not enforced</strong>, so duplicate rows would load silently; deduplication must be done by your pipeline.
+
+<strong>Q4 — Incremental load</strong>
+
+```python
+def find_new_records(existing_ids_set, incoming_ids):
+    return [i for i in incoming_ids if i not in existing_ids_set]
+
+existing_ids_set = {101, 102, 103, 104}
+incoming_ids = [103, 104, 105, 106, 107]
+print(find_new_records(existing_ids_set, incoming_ids))     # [105, 106, 107]
+```
+
+Build `existing_ids_set` <strong>once</strong> before calling the function (not per record). The list comprehension preserves the incoming order (and any duplicates inside `incoming_ids`); use `list(dict.fromkeys(...))` on the result to also dedupe in order, or `incoming - existing` if order doesn't matter. <em>Why a set:</em> each `i not in existing_ids_set` check is O(1) on average, so the whole job is roughly O(n) instead of O(n × m) with a list.
+
+<strong>Bonus — Missing partitions</strong>
+
+```python
+expected = set(range(1, 11))
+received = {1, 2, 3, 5, 6, 9, 10}
+print(expected - received)             # {4, 7, 8}   (display order may vary)
+print(sorted(expected - received))     # [4, 7, 8]   (guaranteed order)
+```
+
+:::tip[Key Takeaways]
+- Sets: unique, unordered, hashable elements; `set()` for empty; no indexing.
+- Fast membership (O(1) average); deduplicate with `set(list)`.
+- `& | - ^` plus subset/superset/disjoint tests compare datasets.
+- `frozenset` = immutable, hashable set. Never rely on set display order.
+:::
+
+---
+
+## Day 17 — Strings: Basics and Operations
+
+> **Core question:** How do I clean, slice, split, join and format text (paths, file names)?
+
+Strings hold S3 paths, file names, API responses, SQL, JSON payloads, configs and logs.
+
+### 17.1 Immutable sequences — indexing and slicing
+
+```python
+s = 'Hello, Data Engineering!'
+
+print(s[0])        # H
+print(s[-1])       # !
+print(s[7:11])     # Data
+print(s[::-1])     # !gnireenignE ataD ,olleH   (reversed)
+print(len(s))      # 24
+```
+
+- A string is an <strong>immutable sequence of characters</strong>; string methods <strong>return new strings</strong> and never change the original.
+
+```python
+s[0] = 'h'      # TypeError: 'str' object does not support item assignment
+```
+
+To "change" a string, build a new one: `s = 'h' + s[1:]`.
+
+### 17.2 Important methods (cleaning, checking)
+
+```python
+path = '  s3://MY-BUCKET/raw/customers.CSV  '
+
+print(path.strip())                           # s3://MY-BUCKET/raw/customers.CSV
+print(path.lower())                           #   s3://my-bucket/raw/customers.csv
+print(path.replace('raw', 'processed'))       #   s3://MY-BUCKET/processed/customers.CSV
+print(path.startswith('s3'))                  # False  (leading spaces!)
+print(path.strip().startswith('s3'))          # True
+print(path.strip().lower().endswith('.csv'))  # True
+```
+
+| Method | What it does |
+| --- | --- |
+| `strip()` / `lstrip()` / `rstrip()` | Remove whitespace from both / left / right ends |
+| `lower()` / `upper()` / `title()` / `swapcase()` | Change case |
+| `replace(old, new)` | Replace <strong>all</strong> occurrences (optional 3rd argument limits the count) |
+| `startswith()` / `endswith()` | Prefix / suffix test (return `True`/`False`) |
+| `split()` / `join()` | Break into list / combine list into string |
+| `count(sub)` | Number of non-overlapping occurrences |
+| `find(sub)` | Index of first match, or <strong>-1</strong> |
+
+➕ <strong>Extra details</strong>
+
+- `strip('xyz')` removes <strong>any of those characters</strong> from the ends (not the substring): `'abcba'.strip('ab')` → `'c'`.
+- `startswith`/`endswith` accept a <strong>tuple</strong> of options: `name.endswith(('.csv', '.tsv'))`.
+- `index(sub)` is like `find` but raises `ValueError` when not found.
+- `split()` with <strong>no argument</strong> splits on any whitespace and discards empty pieces (`'a  b'.split()` → `['a', 'b']`), whereas `'a  b'.split(' ')` → `['a', '', 'b']`.
+- Other useful ones: `zfill(3)` (`'7'` → `'007'`), `partition('=')` (`'k=v=w'` → `('k', '=', 'v=w')`), `isdigit()`, `isalpha()`, `isalnum()`, `isupper()`, `islower()`.
+- `str.removeprefix()/removesuffix()` exist in Python 3.9+.
+
+### 17.3 `split()` and `join()`
+
+```python
+path = 's3://bucket/raw/data'
+parts = path.split('/')
+print(parts)                  # ['s3:', '', 'bucket', 'raw', 'data']
+new_path = '/'.join(parts)
+print(new_path)               # s3://bucket/raw/data
+```
+
+`'/'.join(list)` — the <strong>separator</strong> string calls `join`, and the list must contain strings. `''.join(chars)` glues characters without a separator. DE use: split an S3 path, change a folder, rebuild it.
+
+### 17.4 `count()` and `find()`
+
+```python
+path = 's3://bucket/raw/customer/customer.csv'
+print(path.count('/'))         # 5
+print(path.find('raw'))        # 12
+print(path.find('processed'))  # -1  (not found)
+```
+
+### 17.5 f-strings
+
+```python
+job = 'customer_ingest'
+rows = 498750
+secs = 147
+
+print(f'Job: {job} | Rows: {rows:,} | Duration: {secs}s')
+# Job: customer_ingest | Rows: 498,750 | Duration: 147s
+print(f'Duration: {secs/60:.1f} mins')
+# Duration: 2.5 mins
+```
+
+- `{rows:,}` → thousands separator; `{x:.1f}` → 1 decimal place; ➕ `{x:.2%}` → percentage; `{n:05d}` → zero-padded; `{name!r}` → `repr()`; `{x=}` (3.8+) prints `x=value` for debugging.
+
+### 17.6 Count vowels / count words
+
+```python
+text = 'Amazon Web Services Glue Pipeline'
+
+vowels = 0
+for ch in text.lower():
+    if ch in 'aeiou':
+        vowels += 1
+print(vowels)                 # 13
+
+print(len(text.split()))      # 5
+```
+
+### 17.7 Validate file type
+
+```python
+file_name = 'customers.csv'
+if file_name.endswith('.csv'):
+    print('Process file')
+else:
+    print('Skip file')
+```
+
+### 17.8 Assignment worked solutions
+
+<strong>Q1 — Concepts</strong> <em>Immutable</em> = a string object can't be altered in place; operations create new strings. Proof: `s[0] = 'x'` raises `TypeError`, and `s.upper()` leaves `s` unchanged. Six useful methods:
+
+| Method | Practical use |
+| --- | --- |
+| `strip()` | Remove stray spaces from CSV fields/column names |
+| `lower()` / `upper()` | Standardise emails, country codes |
+| `replace()` | Change `raw` → `processed` in S3 paths |
+| `split()` | Break paths/log lines into parts |
+| `join()` | Rebuild paths or build delimited text |
+| `startswith()` / `endswith()` | Validate prefixes (`s3://`) and file types (`.csv`) |
+
+<strong>Q2 — String operations</strong>
+
+```python
+# A — reverse without reversed()
+text = 'data_pipeline_v2'
+print(text[::-1])                    # 2v_enilepip_atad
+
+reversed_text = ''
+for ch in text:
+    reversed_text = ch + reversed_text
+print(reversed_text)                 # 2v_enilepip_atad
+
+# B — count vowels
+sentence = 'Amazon Web Services Glue Pipeline'
+count = 0
+for ch in sentence.lower():
+    if ch in 'aeiou':
+        count += 1
+print(count)                         # 13
+
+# C — count words
+print(len('Extract Transform and Load is the ETL process'.split()))   # 8
+
+# D — f-string
+job, status, rows, secs = 'customer_load', 'SUCCEEDED', 498750, 147
+print(f'Job: {job} | Status: {status} | Rows: {rows:,} | Duration: {secs/60:.1f} mins')
+# Job: customer_load | Status: SUCCEEDED | Rows: 498,750 | Duration: 2.5 mins
+```
+
+<strong>Q3 — Parse an S3 path</strong>
+
+```python
+def parse_s3_path(path):
+    parts = path.replace('s3://', '', 1).split('/')
+    return {
+        'bucket_name':   parts[0],
+        'folder_prefix': '/'.join(parts[1:-4]),
+        'date_string':   '/'.join(parts[-4:-1]),
+        'filename':      parts[-1],
+    }
+
+print(parse_s3_path('s3://my-company-data/raw/customers/2024/01/15/batch_001.csv'))
+# {'bucket_name': 'my-company-data', 'folder_prefix': 'raw/customers',
+#  'date_string': '2024/01/15', 'filename': 'batch_001.csv'}
+```
+
+Logic: remove `s3://`, split on `/` → `[bucket, raw, customers, 2024, 01, 15, file]`; bucket is the first part, filename the last, the date is the three folders before the filename, and the prefix is everything in between. ➕ This assumes the layout `…/YYYY/MM/DD/file`. For robust URL parsing, `urllib.parse.urlparse('s3://bucket/key')` returns `netloc` (bucket) and `path` (key with leading `/`).
+
+<em>Why path parsing is common:</em> partitions, buckets and dates are encoded in object keys, so pipelines extract them to route files, filter by date, validate naming conventions and build output locations.
+
+### 17.9 HackerRank / LeetCode practice
+
+<strong>sWAP cASE</strong> — swap upper/lower case, leave other characters unchanged:
+
+```python
+def swap_case(s):
+    return ''.join(c.lower() if c.isupper() else c.upper() for c in s)
+
+print(swap_case('HackerRank.com presents "Pythonist 2"'))
+# hACKERrANK.COM PRESENTS "pYTHONIST 2"
+```
+
+(Built-in shortcut: `s.swapcase()`.)
+
+<strong>String Split and Join</strong>
+
+```python
+def split_and_join(line):
+    return '-'.join(line.split())
+
+print(split_and_join('this is a string'))     # this-is-a-string
+```
+
+<strong>Longest Common Prefix</strong> — shrink the candidate prefix until every string starts with it:
+
+```python
+def longest_common_prefix(strs):
+    prefix = strs[0]
+    for word in strs[1:]:
+        while not word.startswith(prefix):
+            prefix = prefix[:-1]
+    return prefix
+
+print(longest_common_prefix(['flower', 'flow', 'flight']))             # fl
+print(repr(longest_common_prefix(['dog', 'racecar', 'car'])))          # ''
+print(longest_common_prefix(['interview', 'inter', 'internal']))       # inter
+print(longest_common_prefix(['abc']))                                  # abc
+```
+
+Walkthrough for `['flower','flow','flight']`: prefix `flower` → `flow` fits "flow" → for "flight" shrink `flow`→`flo`→`fl` → result `fl`. The loop always terminates because every string starts with the empty string `''`. ➕ `os.path.commonprefix(list)` does the same character-wise.
+
+:::tip[Key Takeaways]
+- Strings are immutable sequences; indexing, slicing (`[::-1]`) and methods return <strong>new</strong> strings.
+- Core toolkit: `strip, lower/upper, replace, startswith/endswith, split/join, count, find`.
+- f-strings with format specs (`:,`, `:.1f`) build clean messages.
+- Path/filename parsing is everyday Data Engineering work.
+:::
+
+---
+
+## Day 18 — Strings: Problem Solving and Data Cleaning
+
+> **Core question:** How do I solve classic string problems and normalise messy source data?
+
+### 18.1 Palindrome check
+
+```python
+def is_palindrome(s):
+    cleaned = s.lower().replace(' ', '')
+    return cleaned == cleaned[::-1]
+
+print(is_palindrome('madam'))                        # True
+print(is_palindrome('A man a plan a canal Panama'))  # True
+print(is_palindrome('data'))                         # False
+```
+
+:::note
+✅ <strong>Correction:</strong> the lesson shows `is_palindrome('A man a plan a canal')` printing `True`. It actually prints <strong>`False`</strong>: the cleaned text `amanaplanacanal` reversed is `lanacanalpanama`. The famous palindrome is the full phrase <strong>"A man a plan a canal Panama"</strong> (which is why the assignment tests with that).
+:::
+
+<strong>How it works:</strong> (1) clean — lowercase and drop spaces; (2) reverse with slicing `[::-1]`; (3) compare with `==`.
+
+:::caution
+⚠️ <strong>Limitation:</strong> this version removes only spaces. Punctuation breaks it — `'A man, a plan, a canal: Panama'` returns `False`. A more robust cleaner keeps only letters/digits:
+:::
+
+```python
+def is_palindrome_robust(s):
+    cleaned = ''.join(ch.lower() for ch in s if ch.isalnum())
+    return cleaned == cleaned[::-1]
+
+print(is_palindrome_robust('A man, a plan, a canal: Panama'))   # True
+```
+
+### 18.2 Anagram check
+
+```python
+def are_anagrams(s1, s2):
+    return sorted(s1.lower()) == sorted(s2.lower())
+
+print(are_anagrams('listen', 'silent'))   # True
+print(are_anagrams('earth', 'heart'))     # True
+print(are_anagrams('python', 'spark'))    # False
+```
+
+<strong>How it works:</strong> `sorted(string)` returns a <strong>list of its characters in order</strong>. Anagrams have the same characters in different order, so their sorted lists are equal. (`are_anagrams('hello','world')` → `False`.)
+
+➕ Sorting costs O(n log n). A `Counter` comparison, `Counter(a.lower()) == Counter(b.lower())`, is O(n). Neither version ignores spaces/punctuation unless you clean first.
+
+### 18.3 First non-repeating character
+
+```python
+from collections import Counter
+
+def first_non_repeating(s):
+    counts = Counter(s)
+    for ch in s:
+        if counts[ch] == 1:
+            return ch
+    return None
+
+print(first_non_repeating('aabbcddeff'))     # c
+```
+
+<strong>What problem `Counter` solves:</strong> it counts every character in <strong>one pass</strong>, so you can then scan the string <strong>in its original order</strong> and return the first character whose count is 1 — (two passes in total) instead of re-counting each character repeatedly (O(n²)). The string is scanned again (not the Counter) because the original order matters.
+
+### 18.4 Extract digits
+
+```python
+text = 'job_run_123_attempt_4'
+digits = []
+for ch in text:
+    if ch.isdigit():
+        digits.append(int(ch))
+print(digits)          # [1, 2, 3, 4]
+```
+
+:::note
+✅ <strong>Clarifications</strong>
+:::
+
+- This extracts <strong>individual digits</strong> (`[1, 2, 3, 4]`), as the assignment asks. If you want the <strong>numbers</strong> embedded in the text (run `123`, attempt `4`), use a regular expression: 
+
+```python
+import re
+print([int(n) for n in re.findall(r'\d+', 'job_run_123_attempt_4')])   # [123, 4]
+```
+
+- `isdigit()` also returns `True` for some Unicode characters that `int()` cannot convert, e.g. `'²'.isdigit()` is `True` but `int('²')` raises `ValueError`. `isdecimal()` is stricter (`'²'.isdecimal()` → `False`) and is safer before calling `int()`.
+
+### 18.5 Data cleaning for Data Engineering
+
+```python
+def normalize_column_name(col):
+    return col.strip().lower().replace(' ', '_').replace('-', '_')
+
+for c in ['  Customer_ID  ', 'REVENUE_USD', 'date of birth', 'Order-Count']:
+    print(normalize_column_name(c))
+# customer_id
+# revenue_usd
+# date_of_birth
+# order_count
+
+def normalize_email(email):       return email.strip().lower()
+def normalize_country(country):   return country.strip().upper()
+def clean_file_name(name):        return name.strip().lower().replace(' ', '_')
+
+print(normalize_email('  ALICE@EXAMPLE.COM  '))           # alice@example.com
+print(normalize_country(' us '))                          # US
+print(clean_file_name(' Customer Orders Jan.csv '))       # customer_orders_jan.csv
+```
+
+<strong>Why normalise column names (Q1d / Q3 model answer):</strong> consistent names (lowercase, underscores, no spaces/special characters) avoid quoting problems in SQL, prevent duplicate/mismatched columns (`Customer_ID` vs `customer_id`), make queries and joins predictable, and prevent downstream data-quality errors. SQL warehouses treat identifiers case-insensitively by default (Amazon Redshift folds unquoted names to lowercase; Snowflake to uppercase), and spaces or hyphens force awkward quoting.
+
+➕ <strong>More robust cleaning with a regular expression</strong> (also collapses repeated separators and strips unusual characters):
+
+```python
+import re
+def normalize_column_name_v2(col):
+    return re.sub(r'[^0-9a-z]+', '_', col.strip().lower()).strip('_')
+
+print(normalize_column_name_v2(' Customer  ID/ (USD) '))   # customer_id_usd
+```
+
+In production you would also handle names that start with a digit, duplicates after normalisation, and reserved words.
+
+### 18.6 Assignment worked solutions
+
+<strong>Q2</strong> — functions above, with tests:
+
+```python
+print(is_palindrome('A man a plan a canal Panama'))   # True
+print(are_anagrams('listen', 'silent'))               # True
+print(are_anagrams('hello', 'world'))                 # False
+print(first_non_repeating('aabbcddeff'))              # c
+print([int(c) for c in 'job_run_123_attempt_4' if c.isdigit()])   # [1, 2, 3, 4]
+```
+
+<strong>Q3</strong> — the four test inputs normalise to `customer_id`, `revenue_usd`, `date_of_birth`, `order_count`.
+
+<strong>HackerRank — Mutations</strong> (strings are immutable, so build a new string):
+
+```python
+def mutate_string(string, position, character):
+    return string[:position] + character + string[position + 1:]
+
+print(mutate_string('abracadabra', 5, 'k'))     # abrackdabra
+```
+
+(Alternative: convert to a list, change the item, `''.join(...)` back.)
+
+<strong>HackerRank — String Validators</strong> — the string methods test the <strong>whole</strong> string, but the task asks whether <strong>any</strong> character qualifies, so use `any()`:
+
+```python
+s = input()
+print(any(c.isalnum() for c in s))
+print(any(c.isalpha() for c in s))
+print(any(c.isdigit() for c in s))
+print(any(c.islower() for c in s))
+print(any(c.isupper() for c in s))
+```
+
+(For input `qA2` every line prints `True`.) Difference: `isalpha()` → letters only; `isalnum()` → letters <strong>or</strong> digits (`'abc1'.isalpha()` is `False`, `'abc1'.isalnum()` is `True`). `isdigit()` is useful for validating numeric IDs.
+
+<strong>LeetCode — First Unique Character</strong> (returns an index):
+
+```python
+from collections import Counter
+
+def first_uniq_char(s):
+    counts = Counter(s)
+    for index, ch in enumerate(s):
+        if counts[ch] == 1:
+            return index
+    return -1
+
+print(first_uniq_char('leetcode'))        # 0
+print(first_uniq_char('loveleetcode'))    # 2
+print(first_uniq_char('aabb'))            # -1
+print(first_uniq_char('z'))               # 0
+```
+
+`enumerate` supplies index <strong>and</strong> character in one loop. Two passes are needed because a character's uniqueness is only known after the <strong>whole</strong> string has been counted.
+
+:::tip[Key Takeaways]
+- Palindrome = clean + reverse + compare; anagram = compare sorted characters (or Counters); first-unique = `Counter` + second scan.
+- Clean data with `strip/lower/upper/replace`; normalise column names, emails, country codes, file names.
+- Use `any()` with `isalpha/isdigit/...` for "contains" checks; know `isdecimal` vs `isdigit`.
+:::
+
+---
+
+## Day 19 — Numbers and Logic
+
+> **Core question:** How do I write prime/factorial/Fibonacci/digit logic and validate numeric input?
+
+### 19.1 Odd or even
+
+```python
+def is_even(n):
+    return n % 2 == 0
+
+print(is_even(10))    # True
+print(is_even(7))     # False
+```
+
+### 19.2 Prime numbers
+
+A <strong>prime</strong> has exactly two factors: <strong>1 and itself</strong> (so 1 is <strong>not</strong> prime; 2 is the smallest prime).
+
+```python
+import math
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(math.sqrt(n)) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+print(is_prime(2))     # True
+print(is_prime(17))    # True
+print(is_prime(20))    # False
+```
+
+Assignment tests: `is_prime` on `1, 2, 7, 15, 17, 25` → `False, True, True, False, True, False`.
+
+<strong>Plain-language logic (Q1):</strong> a number is prime if no number from 2 up to √n divides it evenly. If any does, it has an extra factor, so it isn't prime. If none does, it's prime.
+
+<strong>Why only up to √n?</strong> Factors come in pairs. If `n = a × b` and both `a` and `b` were greater than √n, then `a × b` would be greater than `n` — impossible. So in every pair at least one factor is <strong>≤ √n</strong>; if a divisor exists, we'd find the smaller one by √n. Checking beyond √n only rediscovers the partners of factors we already tested, so it's wasted work (for n = 1,000,000 you test ~1,000 values instead of ~1,000,000).
+
+:::note
+✅ <strong>Clarification / ➕ improvement:</strong> `math.sqrt()` works on floating-point numbers (about 15–17 significant digits), which can be imprecise for very large integers. `math.isqrt(n)` (Python 3.8+) returns the <strong>exact</strong> integer square root: `for i in range(2, math.isqrt(n) + 1)`. The same applies to `int(n ** 0.5)` used in the Day 21 quick reference. Further speed-ups: handle 2 separately and test only odd divisors, or use the Sieve of Eratosthenes to find all primes up to N.
+:::
+
+### 19.3 Factorial
+
+```python
+def factorial(n):
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+
+print(factorial(5))    # 120
+print(factorial(3))    # 6
+```
+
+`5! = 5 × 4 × 3 × 2 × 1 = 120`. By definition `0! = 1` (the loop returns `1` for 0 or 1). ⚠️ This version silently returns `1` for negative input — factorial is undefined for negatives, so production code should `raise ValueError`. ➕ `math.factorial(n)` is built in; Python integers have unlimited size (`factorial(25)` = `15511210043330985984000000`).
+
+### 19.4 Fibonacci
+
+```python
+def fibonacci(n):
+    if n <= 0:
+        return []
+    if n == 1:
+        return [0]
+    series = [0, 1]
+    for i in range(2, n):
+        series.append(series[-1] + series[-2])
+    return series
+
+print(fibonacci(8))     # [0, 1, 1, 2, 3, 5, 8, 13]
+print(fibonacci(10))    # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+### 19.5 Digit sum
+
+```python
+def digit_sum(n):
+    total = 0
+    for digit in str(n):
+        total += int(digit)
+    return total
+
+print(digit_sum(94568))    # 32   (9+4+5+6+8)
+```
+
+:::caution
+⚠️ Negative numbers fail (`str(-123)` contains `'-'`, and `int('-')` raises `ValueError`) — use `str(abs(n))`. ➕ A pure-math version uses `n % 10` (last digit) and `n //= 10` (drop last digit) in a `while n > 0` loop.
+:::
+
+### 19.6 Reverse a number
+
+```python
+def reverse_number(n):
+    return int(str(n)[::-1])
+
+print(reverse_number(12345))    # 54321
+```
+
+:::caution
+⚠️ Trailing zeros disappear (`reverse_number(1200)` → `21`) and negatives fail (`'321-'` can't be converted by `int`).
+:::
+
+### 19.7 Swap two variables
+
+```python
+a = 10
+b = 20
+a, b = b, a
+print(a)    # 20
+print(b)    # 10
+```
+
+➕ This works because the right side builds a <strong>tuple</strong> `(b, a)` and the left side <strong>unpacks</strong> it (Day 15!).
+
+### 19.8 Assignment worked solutions
+
+<strong>Q2</strong> — functions as above, e.g. `digit_sum(94568)` → `32`; `fibonacci(10)` → `[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]`.
+
+<strong>Q3 — Clean and validate a money string</strong>
+
+```python
+import math
+
+def clean_amount(raw):
+    if not isinstance(raw, str):
+        raise ValueError(f"Amount must be a string, got {type(raw).__name__}")
+
+    text = raw.strip().replace('$', '').replace(',', '')
+
+    try:
+        amount = float(text)
+    except ValueError as e:
+        raise ValueError(f"Invalid amount format: {raw!r}") from e
+
+    if not math.isfinite(amount):
+        raise ValueError(f"Amount must be a finite number: {raw!r}")
+    if amount <= 0:
+        raise ValueError(f"Amount must be positive: {raw!r}")
+    if amount >= 1_000_000:
+        raise ValueError(f"Amount must be less than 1,000,000: {raw!r}")
+    return amount
+
+for raw in ['  $1,234.56  ', '$0.99', '999,999.99']:      # valid
+    print(clean_amount(raw))          # 1234.56, 0.99, 999999.99
+
+for raw in ['-$50', '$1,000,000', 'abc']:                 # invalid
+    try:
+        clean_amount(raw)
+    except ValueError as e:
+        print('ValueError:', e)
+# ValueError: Amount must be positive: '-$50'
+# ValueError: Amount must be less than 1,000,000: '$1,000,000'
+# ValueError: Invalid amount format: 'abc'
+```
+
+:::note
+✅ <strong>Clarifications</strong>
+:::
+
+- The assignment text for Q3 was garbled in the file (its hint was cut off mid-line); the requirements above follow the intended list: strip → remove `$` and commas → convert to float → must be positive → must be &lt; 1,000,000, raising `ValueError` with a clear message each time.
+- `float()` also accepts `'nan'`, `'inf'` and forms like `'1e5'`. <strong>`nan` passes naive checks</strong>: `nan <= 0` and `nan >= 1_000_000` are both `False`, so a plain "if amount &lt;= 0 … if amount &gt;= 1_000_000" would accept it. Hence the `math.isfinite()` check (or write the rule positively: `if not (0 < amount < 1_000_000)`).
+- For real <strong>money</strong> use `decimal.Decimal` (`Decimal('1234.56')`) — binary floats can't represent most decimal fractions exactly (`0.1 + 0.2` → `0.30000000000000004`).
+- `raise ... from e` keeps the original error as the cause (useful in logs).
+
+:::tip[Key Takeaways]
+- Number problems test `%`, `range`, loops, conditions and functions.
+- Prime check only needs divisors up to √n (factor pairs); use `math.isqrt` for exactness.
+- Factorial, Fibonacci, digit sum and reversal are simple loop/string patterns — mind negative and edge inputs.
+- Validate cleaned numeric strings with explicit `ValueError`s; beware `nan`/`inf`.
+:::
+
+---
+
+## Day 20 — Exception Handling
+
+> **Core question:** How do I make pipelines fail gracefully with clear messages?
+
+Production pipelines fail: files go missing, data arrives malformed, APIs time out. Exception handling lets code <strong>catch errors, give clear messages, log context, clean up and (when appropriate) continue</strong>.
+
+### 20.1 `try / except / else / finally`
+
+```python
+try:
+    number = int(user_input)
+
+except ValueError as e:
+    print(f'Invalid input: {e}')
+
+else:
+    print('Conversion successful')
+
+finally:
+    print('Cleanup complete')
+```
+
+| Block | Runs when | Why it's useful | DE example |
+| --- | --- | --- | --- |
+| `try` | Always first | Contains the risky code | Open a config file, call an API |
+| `except` | Only if the `try` raised a matching exception | Handle/log the error, set a fallback | Missing file → log and fail with a clear message |
+| `else` | Only if `try` finished with <strong>no exception</strong> | Success-only code, kept separate from the risky code | Print "config loaded", continue processing |
+| `finally` | <strong>Always</strong> — error or not | Cleanup | Close connections, delete temp files, log "attempt complete" |
+
+:::note
+✅ <strong>Clarifications</strong>
+:::
+
+- The lesson's snippet uses `user_input` without defining it — it would raise `NameError`. Define it first (e.g. `user_input = '42'`).
+- `else` does <strong>not</strong> run if the `try` block is left by `return`, `break` or `continue` (even though no exception occurred). `finally` still runs in every case, even after a `return` in `try`.
+- Python allows `except ... as e` to bind the exception object; `str(e)` gives its message.
+
+```python
+def example():
+    try:
+        return "try-return"
+    finally:
+        print("finally runs even with return")
+
+print(example())
+# finally runs even with return
+# try-return
+```
+
+:::caution
+⚠️ A `return` inside `finally` overrides the earlier return/exception and is discouraged (newer Python versions warn about it).
+:::
+
+### 20.2 `ValueError`, `TypeError` and friends
+
+- <strong>`ValueError`</strong>: right <em>type</em>, unacceptable <em>value</em> — `int('abc')`.
+- <strong>`TypeError`</strong>: wrong <em>type</em> for the operation — `'5' + 5`, or `int(None)`.
+
+| Exception | Example | Message |
+| --- | --- | --- |
+| `ValueError` | `int('abc')` | `invalid literal for int() with base 10: 'abc'` |
+| `TypeError` | `'5' + 5` | `can only concatenate str (not "int") to str` |
+| `KeyError` | `d['missing_key']` | `'missing_key'` |
+| `IndexError` | `my_list[100]` | `list index out of range` |
+| `FileNotFoundError` | `open('missing.txt')` | `[Errno 2] No such file or directory: 'missing.txt'` |
+| ➕ `ZeroDivisionError` | `1 / 0` | `division by zero` |
+
+### 20.3 Raising your own exceptions
+
+```python
+def validate_age(age):
+    if age < 0:
+        raise ValueError('Age cannot be negative')
+
+validate_age(-5)      # ValueError: Age cannot be negative
+```
+
+Raise exceptions when <strong>business rules</strong> are violated. ➕ Bare `raise` inside an `except` block re-raises the current exception; `raise NewError(...) from original` chains them.
+
+### 20.4 Handling files and dictionary keys
+
+```python
+try:
+    with open('config.json') as f:
+        contents = f.read()
+except FileNotFoundError:
+    print('Config file not found')
+
+config = {'env': 'prod'}
+try:
+    timeout = config['timeout']
+except KeyError:
+    print('Missing required config key')
+```
+
+### 20.5 ➕ Exception hierarchy — why order and specificity matter
+
+Exceptions form a class hierarchy; `except SomeClass` also catches its <strong>subclasses</strong>.
+
+```text
+BaseException
+ ├── KeyboardInterrupt, SystemExit, ...
+ └── Exception
+      ├── ArithmeticError → ZeroDivisionError
+      ├── LookupError → KeyError, IndexError
+      ├── OSError → FileNotFoundError, ConnectionError, TimeoutError, ...
+      └── ValueError → json.JSONDecodeError (and UnicodeError, ...)
+```
+
+- ✅ <strong>`json.JSONDecodeError` is a subclass of `ValueError`.</strong> If you write `except ValueError:` <em>before</em> `except json.JSONDecodeError:`, the first handler catches it and the specific one never runs. Put <strong>more specific</strong> handlers first.
+- `FileNotFoundError` and `ConnectionError` are both `OSError` subclasses; `KeyError` and `IndexError` share `LookupError`.
+- Catch several at once with a tuple: `except (KeyError, IndexError):`.
+- Avoid a <strong>bare `except:`</strong> (it also catches `KeyboardInterrupt`/`SystemExit`); `except Exception:` is the broadest you should normally use, and then log it and/or re-raise.
+
+### 20.6 Best practices (from the lesson, plus extras)
+
+- Catch <strong>specific</strong> exceptions; give <strong>clear messages</strong> with context (file path, record id).
+- Use `finally` (or `with`) for cleanup; raise exceptions when business rules fail.
+- <strong>Never hide errors with an empty `except` block.</strong>
+- ➕ Prefer `logging` (e.g. `logging.exception(...)`) over `print` in real pipelines.
+- ➕ Keep the `try` block small — wrap only the lines that can fail.
+- ➕ Combine with Day 5 loops for <strong>retry</strong> logic on transient errors such as `ConnectionError`/`TimeoutError`.
+- ➕ Python style "EAFP" (try it, handle the failure) vs "LBYL" (check first, e.g. `if key in d`) — both valid; use whichever is clearer.
+
+### 20.7 Assignment worked solutions
+
+<strong>Q1 — The four parts</strong> (see the table in §20.1). Key point: `else` runs only if no exception occurred; `finally` always runs.
+
+<strong>Q2 — `safe_read_config`</strong>
+
+```python
+import json
+
+def safe_read_config(filepath):
+    try:
+        with open(filepath) as f:
+            config = json.load(f)
+    except FileNotFoundError:
+        print(f"Config not found: {filepath}")
+        return None
+    except json.JSONDecodeError:
+        print(f"Invalid JSON in: {filepath}")
+        return None
+    else:
+        print("Config loaded successfully")
+        return config
+    finally:
+        print("Config read attempt complete")
+```
+
+Tested behaviour:
+
+```text
+good file    → Config loaded successfully / Config read attempt complete → returns {'env': 'prod'}
+bad JSON     → Invalid JSON in: bad.json / Config read attempt complete  → returns None
+missing file → Config not found: nope.json / Config read attempt complete → returns None
+```
+
+Notice `finally` prints <strong>after</strong> the `return` value has been decided but <strong>before</strong> the function actually hands it back.
+
+<strong>Q3 — Mock pipeline</strong>
+
+```python
+def read_from_source():
+    return [{'id': 1}, {'id': 2}]
+
+def transform(records):
+    return records
+
+def write_to_destination(records):
+    print('Records written successfully')
+
+try:
+    records = read_from_source()
+    records = transform(records)
+    write_to_destination(records)
+except FileNotFoundError as e:
+    print(f'Source file missing: {e}')
+except ValueError as e:
+    print(f'Invalid data: {e}')
+except ConnectionError as e:
+    print(f'Connection failed: {e}')
+except KeyError as e:
+    print(f'Missing key: {e}')
+finally:
+    print('Pipeline cleanup complete')
+```
+
+Normal run:
+
+```text
+Records written successfully
+Pipeline cleanup complete
+```
+
+To test a handler, temporarily add `raise ConnectionError("db down")` inside the `try` → `Connection failed: db down` then `Pipeline cleanup complete`. (`str(KeyError('id'))` shows `'id'` <strong>with quotes</strong> — a KeyError's message is the repr of the key.)
+
+:::tip[Key Takeaways]
+- `try` (risky code) → `except` (on error) → `else` (on success) → `finally` (always).
+- Catch <strong>specific</strong> exceptions, most specific first; raise `ValueError` for invalid business data.
+- Know `ValueError` vs `TypeError`, `KeyError`, `IndexError`, `FileNotFoundError`.
+- Never swallow errors silently; log with context.
+:::
+
+---
+
+## Day 21 — Review and Self-Test
+
+> **Core question:** Can I combine strings, numbers and exceptions into validation functions?
+
+No new concepts — consolidation of strings, number problems and exceptions.
+
+### 21.1 Quick reference (all verified)
+
+```python
+s = 'data_engineering'
+print(s[::-1])               # gnireenigne_atad
+print(s.upper())             # DATA_ENGINEERING
+print(s.replace('_', ' '))   # data engineering
+print(s.split('_'))          # ['data', 'engineering']
+```
+
+Patterns to write from memory: <strong>palindrome</strong>, <strong>anagram</strong>, <strong>digit sum</strong>, <strong>prime</strong>, and <strong>try/except/else/finally</strong> (code in Days 18–20).
+
+:::note
+✅ <strong>Clarifications on the quick-reference sheet</strong>
+:::
+
+- Its palindrome example is fine, but see Day 18 for the punctuation limitation and the corrected sample output.
+- The `try/except` example uses `int(user_input)` with `user_input` undefined — set it first when you test it.
+- For the prime check prefer `math.isqrt(n)` over `int(n ** 0.5)` (exact for large integers).
+
+### 21.2 Q1 — Model answer (in your own words)
+
+- <strong>Palindrome:</strong> clean the text (lowercase, remove spaces/punctuation), reverse it with `[::-1]`, and compare — equal means palindrome.
+- <strong>Anagram:</strong> two strings are anagrams if they contain the same characters with the same counts; sort both (or count with `Counter`) and compare.
+- <strong>try / except / else / finally:</strong> `try` holds risky code; `except` handles a raised error; `else` runs only if nothing was raised; `finally` always runs for cleanup.
+- <strong>Prime up to √n:</strong> divisors come in pairs, so if `n` has a divisor greater than √n, its partner is smaller than √n and would already have been found.
+- <strong>First non-repeating character:</strong> the first character in the original string that appears exactly once; solved by counting all characters, then scanning the string in order for the first count of 1.
+
+### 21.3 Q2 — `validate_pipeline_id`
+
+Rules: must be a <strong>string</strong>; length <strong>5–20</strong>; only <strong>letters, digits, underscores</strong>; <strong>starts with a letter</strong>; does <strong>not end with `_`</strong>. Validate one rule at a time, in an order where each check is safe (type first — `len(12345)` would raise a `TypeError`).
+
+```python
+def validate_pipeline_id(pid):
+    if not isinstance(pid, str):
+        raise ValueError(f"Pipeline ID must be a string, got {type(pid).__name__}")
+    if not 5 <= len(pid) <= 20:
+        raise ValueError(f"Pipeline ID length must be 5-20 characters, got {len(pid)}")
+    if not (pid[0].isascii() and pid[0].isalpha()):
+        raise ValueError("Pipeline ID must start with a letter")
+    if not all(ch.isascii() and (ch.isalnum() or ch == '_') for ch in pid):
+        raise ValueError("Pipeline ID may contain only letters, numbers and underscores")
+    if pid.endswith('_'):
+        raise ValueError("Pipeline ID must not end with an underscore")
+    return True
+
+for p in ['sales_2024', 'Pipe1', 'daily_customer_load']:          # valid
+    print(p, validate_pipeline_id(p))                             # → True
+
+for p in ['ab', '1pipeline', 'bad-id!', 'trailing_', 12345]:      # invalid
+    try:
+        validate_pipeline_id(p)
+    except ValueError as e:
+        print(repr(p), '->', e)
+```
+
+```text
+'ab'        -> Pipeline ID length must be 5-20 characters, got 2
+'1pipeline' -> Pipeline ID must start with a letter
+'bad-id!'   -> Pipeline ID may contain only letters, numbers and underscores
+'trailing_' -> Pipeline ID must not end with an underscore
+12345       -> Pipeline ID must be a string, got int
+```
+
+➕ <strong>Why `isascii()`?</strong> `str.isalpha()`/`isalnum()` accept non-English letters (e.g. `'é'.isalnum()` is `True`). If "letters" means A–Z only, restrict to ASCII as above. <strong>Regex alternative</strong> (all rules in one pattern — first char letter, 3–18 middle chars, last char letter/digit → total length 5–20):
+
+```python
+import re
+bool(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{3,18}[A-Za-z0-9]', 'sales_2024'))   # True
+bool(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{3,18}[A-Za-z0-9]', 'trailing_'))    # False
+```
+
+(Use `fullmatch`, not `match`/`$`, so a trailing newline can't slip through; a single regex can't give a separate message per rule, which the assignment requires.)
+
+### 21.4 Q3 — `clean_and_validate_amount`
+
+Same logic as Day 19's `clean_amount` — strip → remove `$` and commas → `float()` → positive → less than 1,000,000 → return the float. Handle the conversion error with a meaningful message:
+
+```python
+def clean_and_validate_amount(raw):
+    return clean_amount(raw)        # the Day 19 version above already validates and raises ValueError
+```
+
+Tests: valid `'  $1,234.56  '`, `'$0.99'`, `'999,999.99'` → `1234.56`, `0.99`, `999999.99`; invalid `'-$50'` (not positive) and `'abc'` (invalid format) / `'$1,000,000'` (too large) each raise `ValueError` with a specific message. A caller usually wraps it:
+
+```python
+try:
+    amount = clean_and_validate_amount(raw_value)
+except ValueError as e:
+    print(f'Rejected record: {e}')
+```
+
+:::tip[Key Takeaways]
+- Practise writing palindrome, anagram, digit sum, prime and exception blocks from memory.
+- Validation functions raise <strong>specific</strong> `ValueError`s, one rule at a time, in a safe order.
+- Combine strings + numbers + exceptions: clean first, then validate, then convert.
+:::
+
+---
+
+## Day 22 — File Handling, Modules and Memory Awareness
+
+> **Core question:** How do I read/write files safely and avoid loading huge data into memory?
+
+### 22.1 Why files matter
+
+Data Engineers constantly read/write CSV, text, JSON config, log files, temporary outputs and downloaded API responses.
+
+### 22.2 Reading files
+
+```python
+# Entire file → one string
+with open('customers.txt', 'r') as file:
+    contents = file.read()
+print(contents)
+
+# Line by line (memory-friendly)
+with open('customers.txt', 'r') as file:
+    for line in file:
+        print(line.strip())
+
+# One line / all lines
+with open('customers.txt', 'r') as file:
+    first_line = file.readline()
+
+with open('customers.txt', 'r') as file:
+    all_lines = file.readlines()      # LIST of all lines
+```
+
+| Method | Returns | Memory |
+| --- | --- | --- |
+| `read()` | the <strong>whole file</strong> as one string | loads everything — risky for large files |
+| `readline()` | <strong>one</strong> line (including the trailing `\n`; `''` at end of file) | small |
+| `readlines()` | <strong>list of all lines</strong> | loads everything |
+| `for line in file` | one line at a time (lazy) | smallest — <strong>preferred for big files</strong> |
+
+➕ `file.read(size)` reads at most `size` characters, which allows <strong>chunked</strong> reading:
+
+```python
+with open('big.txt') as f:
+    while chunk := f.read(8192):      # walrus operator, Python 3.8+
+        process(chunk)
+```
+
+`line.strip()` removes the trailing newline; alternatively `print(line, end='')`.
+
+### 22.3 Writing and appending
+
+```python
+with open('output.txt', 'w') as file:           # overwrite (or create)
+    file.write('Pipeline completed successfully')
+
+with open('pipeline_log.txt', 'a') as file:     # append to the end
+    file.write('Job completed\n')
+```
+
+- `w` <strong>overwrites</strong> — and truncates the file <em>as soon as it is opened</em>, even if you write nothing.
+- `write()` does <strong>not</strong> add a newline; include `\n` yourself, or consecutive writes join on one line (`"Pipeline startedPipeline completed"`). `write()` returns the number of characters written.
+
+### 22.4 Why `with open()`?
+
+`with` is a <strong>context manager</strong>: it closes the file automatically when the block ends — <strong>even if an exception occurs inside</strong> — preventing resource leaks and unflushed data. The alternative (`f = open(...)` … `f.close()`) fails to close if an error happens before `close()`.
+
+### 22.5 File modes
+
+| Mode | Meaning |
+| --- | --- |
+| `r` | Read (default); error if the file doesn't exist |
+| `w` | Write — overwrites existing content |
+| `a` | Append to the end (creates the file if missing) |
+| `x` | Create a new file; <strong>fails with `FileExistsError` if it already exists</strong> |
+
+➕ Add `b` for binary (`'rb'`, `'wb'` — images, Parquet, zip) and `+` for read+write (`'r+'`). Text mode is the default (`t`). <strong>Always pass `encoding='utf-8'`</strong> for text files (`open(path, encoding='utf-8')`), because the default encoding depends on the platform/locale. Relative paths are resolved from the <strong>current working directory</strong> (`os.getcwd()`).
+
+### 22.6 Modules
+
+A <strong>module</strong> is a Python file (`.py`) containing reusable code (functions, classes, variables). A <strong>package</strong> is a folder of modules.
+
+```python
+import math
+print(math.sqrt(25))      # 5.0
+
+from math import sqrt
+print(sqrt(25))           # 5.0
+
+import math as m
+print(m.sqrt(25))         # 5.0
+```
+
+:::note
+✅ <strong>Clarification:</strong> the lesson calls modules that ship with Python "built-in modules". The more precise term is the <strong>standard library</strong> (a few are truly compiled into the interpreter, such as `sys`). Either way you get them without installing anything.
+:::
+
+| Module | Purpose |
+| --- | --- |
+| `json` | Read/write JSON |
+| `csv` | Read/write CSV files |
+| `os` (+ `os.path`) | Files, folders, paths, environment variables |
+| `datetime` | Dates and timestamps |
+| `collections` | `Counter`, `defaultdict`, `namedtuple`, … |
+| ➕ `pathlib`, `logging`, `re`, `time`, `sys`, `itertools`, `shutil`, `gzip`, `tempfile` | Paths, logs, regex, timing, interpreter info, iteration tools, file operations, compression, temp files |
+
+<strong>External libraries</strong> are <em>not</em> in the standard library; install them with `pip` (ideally inside a <strong>virtual environment</strong> such as `python -m venv .venv`):
+
+| Library | Use |
+| --- | --- |
+| `pandas` | Tabular data |
+| `boto3` | AWS SDK |
+| `requests` | Calling HTTP APIs |
+| `pyspark` | Distributed processing |
+
+`pip install pandas` / `pip install boto3` / `pip install requests`.
+
+:::caution
+⚠️ <strong>Don't name your own file after a module</strong> (e.g. `json.py`, `math.py`) — it shadows the real module.
+:::
+
+### 22.7 Memory awareness — the practical rules
+
+- `read()` loads the entire file into memory; `readlines()` loads all lines into a list.
+- Looping through the file handles <strong>one line at a time</strong>.
+- Process large files <strong>line by line or in chunks</strong>; if the data is too big for one machine, use distributed tools like <strong>Spark</strong>.
+- <strong>Don't load huge files fully into memory unless you're sure they fit.</strong>
+
+### 22.8 Assignment worked solutions
+
+<strong>Q1 — Concepts (model points)</strong>
+
+- <em>File handling:</em> opening, reading, writing and closing files from Python.
+- <em>Why `with open()`:</em> guarantees the file is closed automatically (even on errors) — no manual `close()`, no leaks.
+- <em>`read()` vs `readline()` vs line-by-line:</em> `read()` = entire file as a string; `readline()` = next single line; looping over the file = lazy, one line at a time.
+- <em>Why `read()` is dangerous for big files:</em> it must hold the whole content in RAM; a multi-GB file can raise `MemoryError` or crash the job.
+- <em>Module:</em> a `.py` file of reusable code you can `import`.
+- <em>Built-in/standard module vs external library:</em> standard modules ship with Python (`json`, `os`, `math`); external libraries (pandas, boto3, …) must be installed with `pip`.
+
+<strong>Q2 — Log file</strong>
+
+```python
+with open('pipeline_log.txt', 'w') as f:
+    f.write('Pipeline started\n')
+
+with open('pipeline_log.txt', 'a') as f:
+    f.write('Pipeline completed\n')
+
+with open('pipeline_log.txt', 'r') as f:
+    for line in f:
+        print(line.strip())
+```
+
+```text
+Pipeline started
+Pipeline completed
+```
+
+<em>Why line-by-line is safer:</em> only one line is in memory at a time, so memory use stays small and roughly constant no matter how big the file is, while `read()`/`readlines()` need memory proportional to the file size.
+
+<strong>Q3 — Modules</strong>
+
+```python
+import math, datetime, os, json
+
+print(math.sqrt(625))               # 25.0
+print(datetime.date.today())        # today's date, e.g. 2026-12-07
+print(os.getcwd())                  # current working directory
+
+config = {
+    'job_name': 'customer_ingest',
+    'source': 's3://raw/customers/',
+    'target': 's3://processed/customers/'
+}
+print(json.dumps(config))
+# {"job_name": "customer_ingest", "source": "s3://raw/customers/", "target": "s3://processed/customers/"}
+print(json.dumps(config, indent=2))     # pretty-printed version
+```
+
+Notes: `math.sqrt` always returns a <strong>float</strong> (`25.0`, not `25`). `json.dumps` returns a <strong>string</strong> using double quotes (valid JSON) — unlike `print(config)`, which shows Python's single-quoted dict form. ➕ With `import datetime`, you write `datetime.date.today()`; with `from datetime import datetime` you write `datetime.now()` — the module and the class share the same name. For timestamps in pipelines prefer timezone-aware UTC: `datetime.now(timezone.utc)`.
+
+<em>Why these modules matter:</em> `json` for configs and API payloads; `csv` for tabular files; `os`/`pathlib` for file/folder handling; `datetime` for partitioning, scheduling and timestamps — standard, tested, no installation needed.
+
+<strong>Q4 — Reducing memory (50 million rows, `MemoryError`)</strong>
+
+| # | Practice | Before | After |
+| --- | --- | --- | --- |
+| 1 | <strong>Stream the file</strong> instead of loading it | `lines = f.readlines()` → all lines in a list | `for line in f:` → one line at a time |
+| 2 | <strong>Process in chunks/batches</strong> | `df = pd.read_csv('big.csv')` | `for chunk in pd.read_csv('big.csv', chunksize=100_000): process(chunk)` |
+| 3 | <strong>Avoid unnecessary intermediate lists</strong> (use generators) | `squares = [x*x for x in data]; total = sum(squares)` | `total = sum(x*x for x in data)` — nothing stored |
+| 4 | <strong>Filter early</strong> — keep only what you need | `rows = [r for r in all_rows]; errors = [r for r in rows if 'ERROR' in r]` | `for line in f: if 'ERROR' in line: handle(line)`; or read only needed columns (`usecols=[...]`) |
+| 5 | <strong>Release large temporaries</strong> | `big = load(); result = summarise(big)` (keeps `big` alive) | `result = summarise(big); del big` — helps only if no other reference to the object remains |
+| 6 | <strong>Let Spark/Glue do the heavy work</strong> | `rows = df.collect()` / `df.toPandas()` → pulls all rows into one machine's Python memory | Use DataFrame transformations (`filter`, `groupBy`, …) and write results with `df.write...`; keep only small aggregates in Python |
+
+Generator vs list in practice: a generator object stays a few hundred bytes however many items it will produce, whereas a list of a million items needs megabytes (verified with `sys.getsizeof`). A chunked-read helper:
+
+```python
+def read_in_batches(path, batch_size=100_000):
+    batch = []
+    with open(path) as f:
+        for line in f:
+            batch.append(line)
+            if len(batch) == batch_size:
+                yield batch
+                batch = []
+    if batch:
+        yield batch
+```
+
+:::note
+✅ <strong>Clarification:</strong> a Python `MemoryError` occurs in pure-Python processing (e.g. a Glue <strong>Python shell</strong> job, or driver-side code such as `collect()` / `toPandas()`). In a distributed <strong>Spark</strong> job, out-of-memory failures usually appear as <strong>driver or executor OOM / "container killed" errors</strong>, and the fix is typically fewer `collect()` calls, better partitioning/filtering, more memory or workers — while the principle is the same: <strong>don't hold more data in memory at once than necessary.</strong> ➕ Columnar formats such as <strong>Parquet</strong> and compact data types also cut memory and I/O.
+:::
+
+:::tip[Key Takeaways]
+- Always use `with open()`; know modes `r`, `w`, `a`, `x` (and `b`, `+`); `w` overwrites; add `\n` when writing lines; specify `encoding`.
+- `read()`/`readlines()` load everything; iterate the file (or read in chunks) for big data.
+- Modules = reusable `.py` code; standard library vs external libraries installed with `pip`.
+- Memory-aware habits: stream, chunk, generate, filter early, let Spark handle scale.
+:::
+
+---
+
+## Final Summary of Part 3
+
+### A. What we learned, day by day
+
+<strong>Day 15 — Tuples.</strong> Ordered, immutable sequences (a comma makes a tuple; `(42,)` for one item). Only `count()`/`index()` methods. Unpacking (`a, b = t`, `first, *rest = t`), swapping, and multiple return values (a function really returns one tuple). Tuples are hashable when all items are, so they work as dict keys and set elements (e.g. `(region, env, job)`); lists cannot. Shallow immutability; `namedtuple` for readability. Convert tuple rows to dicts with `dict(zip(columns, row))`. `hash()` values are version-dependent.
+
+<strong>Day 16 — Sets.</strong> Unordered collections of unique, hashable elements (`set()` for empty). Deduplicate with `set(list)`; O(1)-average membership checks. Operations: `&` intersection, `|` union, `-` difference, `^` symmetric difference, `<=`/`>=` subset/superset, `isdisjoint`. `add/update/remove/discard/pop`. `frozenset` is the immutable, hashable version. Applications: incremental loads (new IDs), reconciliation (common IDs), missing partitions. Display order isn't guaranteed.
+
+<strong>Day 17 — Strings basics.</strong> Immutable sequences; indexing/slicing (`[::-1]`). Methods: `strip, lower, upper, replace, startswith, endswith, split, join, count, find`; f-strings with format specs (`:,`, `:.1f`). Parse S3 paths, validate file types, reverse strings, count vowels/words. Practice: swap case, split/join, longest common prefix.
+
+<strong>Day 18 — String problem solving.</strong> Palindrome (clean + reverse + compare), anagram (sorted/Counter), first non-repeating character (Counter + ordered scan), digit extraction (`isdigit`, regex for numbers), mutation by slicing, validators with `any()`. Data cleaning: normalise column names, emails, country codes, file names (and why — consistency, query safety, data quality).
+
+<strong>Day 19 — Numbers and logic.</strong> Odd/even, prime (check divisors up to √n because factors pair up; `math.isqrt`), factorial, Fibonacci, digit sum, reverse number, swap via tuple unpacking. Clean and validate money strings with explicit `ValueError`s; beware `nan`/`inf`, negative inputs and float precision (use `Decimal` for money).
+
+<strong>Day 20 — Exception handling.</strong> `try` / `except` / `else` / `finally` (else only on success; finally always). Common exceptions: `ValueError`, `TypeError`, `KeyError`, `IndexError`, `FileNotFoundError`, `ZeroDivisionError`. Raise your own `ValueError` for business rules. Catch specific exceptions (subclass-first order — `JSONDecodeError` is a `ValueError`), never swallow errors, log context, clean up in `finally`.
+
+<strong>Day 21 — Review.</strong> Consolidated strings + numbers + exceptions into validation functions (`validate_pipeline_id`, `clean_and_validate_amount`): one rule at a time, specific error messages.
+
+<strong>Day 22 — Files, modules, memory.</strong> `with open()` for safe I/O; modes `r/w/a/x`; `read()` vs `readline()` vs `readlines()` vs iterating the file; chunked reads; modules vs packages vs external libraries (`pip`); `json`, `csv`, `os`, `datetime`, `collections`, `math`. Memory-aware coding: stream, chunk, generators, filter early, `del`, and distributed processing (Spark) for very large data.
+
+### B. Master cheat sheet
+
+| Task | Code |
+| --- | --- |
+| Tuple / single-item tuple | `(1, 2, 3)` / `(42,)` |
+| Unpack | `a, b = t` · `first, *rest = t` · `a, b = b, a` |
+| Tuple row → dict | `dict(zip(columns, row))` |
+| Empty set / dict | `set()` / `{}` |
+| Deduplicate | `set(lst)` · order-preserving: `list(dict.fromkeys(lst))` |
+| Set ops | `a & b`, `a \| b`, `a - b`, `a ^ b`, `a <= b` |
+| New records | `incoming - existing` · `[i for i in incoming if i not in existing]` |
+| Missing items | `set(range(1, n + 1)) - received` |
+| Strip / case | `s.strip()`, `s.lower()`, `s.upper()` |
+| Replace / split / join | `s.replace(a, b)`, `s.split('/')`, `'/'.join(parts)` |
+| Prefix / suffix | `s.startswith('s3')`, `s.endswith(('.csv', '.tsv'))` |
+| Find / count | `s.find(x)` (−1 if absent), `s.count(x)` |
+| Reverse string | `s[::-1]` |
+| f-string formats | `f'{n:,}'`, `f'{x:.1f}'` |
+| Palindrome | `c = clean(s); c == c[::-1]` |
+| Anagram | `sorted(a.lower()) == sorted(b.lower())` |
+| Prime | divisors in `range(2, math.isqrt(n) + 1)` |
+| Digit sum | `sum(int(d) for d in str(abs(n)))` |
+| Raise error | `raise ValueError('message')` |
+| Exceptions | `try: … except SpecificError as e: … else: … finally: …` |
+| Read lazily | `with open(p) as f: for line in f:` |
+| Write / append | `open(p, 'w')` / `open(p, 'a')` (+ `\n`) |
+| JSON | `json.dumps(d)`, `json.loads(s)`, `json.load(f)` |
+| Install library | `pip install pandas` |
+
+### C. Key Data Engineering patterns from Part 3
+
+1. Use tuples for fixed configs, schemas, DB rows, return values and composite keys; convert rows to dicts for readability.
+2. Use sets for deduplication, incremental-load "new IDs", reconciliation and missing-partition checks.
+3. Clean text early: `strip`, case-normalise, replace separators; normalise column names before loading.
+4. Parse S3 paths/keys with `split`/`join` (or `urlparse`) to extract bucket, prefix, date and filename.
+5. Validate inputs rule by rule and raise specific `ValueError`s.
+6. Wrap risky I/O in `try/except/else/finally`; catch specific errors, log context, clean up.
+7. Read big files lazily/in chunks and let Spark do large-scale work.
+
+### D. Common errors and pitfalls
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| `(42)` isn't a tuple | Missing trailing comma | `(42,)` |
+| `TypeError: unhashable type: 'list'` | Used a list (or tuple containing a list) as dict key / set element | Convert to a tuple / `frozenset` of hashables |
+| Set printed in surprising order | Sets are unordered | `sorted(my_set)` |
+| `{}` created a dict | Empty set literal doesn't exist | `set()` |
+| `set.remove(x)` → `KeyError` | `x` not present | `discard(x)` or check first |
+| `s.startswith('s3')` is `False` | Leading whitespace | `s.strip()` first |
+| `s[0] = 'x'` → `TypeError` | Strings are immutable | Build a new string (slicing) |
+| Palindrome fails on punctuation | Only spaces were removed | Keep only `isalnum()` characters |
+| `int('²')` → `ValueError` though `isdigit()` was `True` | Unicode digit characters | Use `isdecimal()` / regex `\d` carefully |
+| `nan` passes `amount <= 0` / `>= max` checks | NaN comparisons are always `False` | `math.isfinite()` or `0 < x < max` |
+| `except ValueError` swallows `JSONDecodeError` | Subclass relationship / wrong order | Put specific handlers first |
+| Empty / bare `except:` | Hides bugs, catches `KeyboardInterrupt` | Catch specific exceptions and log |
+| `else` block didn't run | `try` exited via `return`/`break`/`continue` | Remember `else` = "no exception <strong>and</strong> normal completion" |
+| Log lines glued together | Forgot `\n` when writing | Write `'text\n'` |
+| Data lost after `open(p, 'w')` | `w` truncates immediately | Use `'a'` to append, or `'x'` to avoid overwriting |
+| `MemoryError` on big files | `read()`/`readlines()`/giant lists | Iterate lines, chunk, generators, Spark |
+| `import json` picks up your own file | Your file is named `json.py` | Rename your file |
+
+### E. Self-check list
+
+<DoDChecklist id="py-p3-chk-0" items={["Create, index and unpack tuples; explain why they are hashable","Use a tuple as a dictionary key and return multiple values from a function","Deduplicate with a set; use <code>&amp; | - ^</code> and subset checks","Explain why <code>x in set</code> is faster than <code>x in list</code>; know what <code>frozenset</code> is","Slice, clean, split, join, search and format strings","Write palindrome, anagram, first-non-repeating and digit-extraction solutions","Normalise column names, emails, country codes and file names","Write prime, factorial, Fibonacci, digit-sum and reverse-number functions; explain the √n rule","Clean and validate a money string with clear <code>ValueError</code>s","Use <code>try/except/else/finally</code>; raise your own exceptions; know exception order/hierarchy","Read, write and append files with <code>with open()</code>; explain <code>read()</code> vs line-by-line","Import and use <code>math</code>, <code>os</code>, <code>datetime</code>, <code>json</code>; explain modules vs external libraries","List several ways to reduce memory use in a pipeline"]} />
+
+### F. Summary of corrections / clarifications made to the source material
+
+| Source statement | Refinement |
+| --- | --- |
+| Day 18 lesson: `is_palindrome('A man a plan a canal')` prints `True` | It prints <strong>`False`</strong> (`amanaplanacanal` ≠ its reverse). The true palindrome is the full phrase "…canal Panama" |
+| Palindrome solution handles "cleaning" | It only removes spaces; punctuation needs an `isalnum()` filter |
+| Tuples are keys "because they are immutable" | They must be <strong>hashable</strong>: all items must be hashable (a tuple containing a list is not) |
+| Tuples "cannot be changed" | Immutability is shallow — a list inside a tuple can still be mutated |
+| HackerRank Tuples sample output `3713081631934410656` | That value comes from the pre-3.8 tuple-hash algorithm; Python 3.8+ gives different values (e.g. `hash((1, 2))` → `-3550055125485641917`). Check the language/version if the judge disagrees |
+| Day 16 title mentions "Frozen Sets" | The lesson text never covers them — `frozenset` added in these notes |
+| Sets printed in neat sorted order | Set order is <strong>not guaranteed</strong> (e.g. `{8, 4, 7}` appeared for the Day 16 bonus) — use `sorted()` |
+| Set lookup is "O(1)" | O(1) on <strong>average</strong>; worst case O(n) |
+| Duplicates "removed" via `set()` | Also removes original order; use `dict.fromkeys` to keep order |
+| Day 18 "extract digits" | Gives single digits; for whole numbers use `re.findall(r'\d+', …)`; `isdigit()` accepts some characters `int()` rejects (use `isdecimal()`) |
+| `int(math.sqrt(n))` / `int(n ** 0.5)` for primes | Floating-point based; `math.isqrt(n)` is exact for large integers |
+| `factorial`, `digit_sum`, `reverse_number` examples | Silent/incorrect on negative inputs (and reverse drops trailing zeros) — validate or use `abs` |
+| Day 19 Q3 assignment text | Hint line truncated/garbled in the file; requirements reconstructed from the list |
+| Naive amount validation | `float()` accepts `nan`/`inf`; NaN slips past `<=`/`>=` checks. Use `math.isfinite`; use `Decimal` for money |
+| Day 20/21 snippets use `int(user_input)` | `user_input` is never defined — define it before running |
+| `else` "runs only when no exception occurs" | Also skipped if `try` exits via `return`/`break`/`continue`; `finally` always runs |
+| Exception examples catch `ValueError`/`FileNotFoundError` etc. | `json.JSONDecodeError` is a <strong>subclass of `ValueError`</strong> — order handlers specific-first; avoid bare `except:` |
+| Day 22 "built-in modules" | Properly the <strong>standard library</strong> (some are truly built in, like `sys`) |
+| Day 22 `with open(..., 'w')` described as overwrite | It truncates the file <strong>at open time</strong>, even if nothing is written; `write()` adds no newline |
+| Day 22 Q4 `MemoryError` in a Glue job | `MemoryError` is a pure-Python failure (e.g. Python shell jobs, driver-side `collect()`/`toPandas()`); Spark jobs usually show driver/executor OOM errors |
+| `open()` examples without `encoding` | Default encoding is platform-dependent; pass `encoding='utf-8'` explicitly |
+
+<em>End of Part 3 — next up: Part 4. Keep going, one day at a time. 🚀</em>

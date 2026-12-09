@@ -1,0 +1,126 @@
+---
+title: "Week 2 — Python for Data Engineering"
+description: "Write memory-safe streaming ingestion utilities with generators, resilient retries, Parquet/Avro serialization, and pytest suites."
+sidebar:
+  order: 2
+  label: "W2: Python for Data Engineering"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Production data ingestion scripts regularly pull millions of records from flaky third-party REST APIs with rate limits, pagination tokens, and schema drift. Loading entire payloads into RAM causes OOM crashes, while missing retries or unit tests lead to silent data loss.
+
+## Under the Hood
+
+- <strong>Iterators &amp; Generators (`yield`):</strong> Unlike lists that materialize all items in memory, generators maintain a single stack frame and yield one record (or batch) at a time—enabling O(1) memory ingestion of multi-GB JSONL files or paginated APIs.
+- <strong>DE-Relevant DSA:</strong> Focus on hash maps (O(1) deduplication and lookup joins), two pointers / sliding windows (log parsing, interval merging), and heaps (`heapq` for top-K streaming elements).
+- <strong>Resilient HTTP Ingestion:</strong> Combine connection pooling (`requests.Session` or `httpx.Client`), explicit timeouts, exponential backoff with jitter on `429` / `5xx`, and cursor-based pagination (avoid offset pagination on mutating datasets).
+- <strong>File Formats — JSON vs. Parquet vs. Avro:</strong> JSON is human-readable but verbose and untyped. <strong>Avro</strong> is row-oriented with a compact binary schema—ideal for Kafka streaming and write-heavy ingestion. <strong>Parquet</strong> is columnar with dictionary/RLE compression and min/max row-group statistics—ideal for analytical reads.
+
+| Format | Orientation | Compression | Schema Evolution | Best Use Case |
+| --- | --- | --- | --- | --- |
+| JSON / JSONL | Row (Text) | Poor (needs gzip) | Implicit / Fragile | APIs, webhooks, raw landing logs |
+| Apache Avro | Row (Binary) | Good | Excellent (Schema Registry) | Kafka topics, CDC streams, write-heavy |
+| Apache Parquet | Columnar (Binary) | Excellent (Snappy/Zstd) | Good (append columns) | Data lakes, Spark, Athena, Snowflake |
+
+## Production Reference Code
+
+```python title="python/api_to_parquet.py"
+import time, random, logging
+from typing import Iterator, Dict, Any, List
+import requests
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+class ResilientAPIClient:
+    """Cursor-paginated REST client with exponential backoff + jitter."""
+    def __init__(self, base_url: str, token: str, timeout: int = 10):
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self.session = requests.Session()
+        self.session.headers.update({"Authorization": f"Bearer {token}"})
+
+    def _get_with_retry(self, url: str, params: Dict[str, Any], max_retries: int = 5) -> Dict[str, Any]:
+        for attempt in range(max_retries):
+            resp = self.session.get(url, params=params, timeout=self.timeout)
+            if resp.status_code == 200:
+                return resp.json()
+            if resp.status_code in (429, 500, 502, 503, 504):
+                retry_after = float(resp.headers.get("Retry-After", 0))
+                sleep_s = max(retry_after, (2 ** attempt) + random.uniform(0, 0.5))
+                logging.warning("HTTP %s; retrying in %.2fs", resp.status_code, sleep_s)
+                time.sleep(sleep_s)
+                continue
+            resp.raise_for_status()
+        raise RuntimeError(f"Exhausted {max_retries} retries for {url}")
+
+    def stream_pages(self, endpoint: str) -> Iterator[List[Dict[str, Any]]]:
+        cursor = None
+        while True:
+            payload = self._get_with_retry(f"{self.base_url}/{endpoint}", {"cursor": cursor, "limit": 500})
+            records = payload.get("data", [])
+            if records:
+                yield records
+            cursor = payload.get("next_cursor")
+            if not cursor:
+                break
+
+def write_stream_to_parquet(pages: Iterator[List[Dict[str, Any]]], out_path: str) -> int:
+    writer, total = None, 0
+    try:
+        for batch in pages:
+            table = pa.Table.from_pylist(batch)
+            if writer is None:
+                writer = pq.ParquetWriter(out_path, table.schema, compression="zstd")
+            writer.write_table(table)
+            total += len(batch)
+    finally:
+        if writer:
+            writer.close()
+    return total
+```
+
+## Common Pitfalls
+
+- **Memory (OOM):** Calling list(generator) defeats streaming. Always write in bounded row-group chunks (e.g., 50k–100k rows) directly to ParquetWriter.
+- **Thundering Herd:** Fixed-delay retries hammer recovering APIs simultaneously. Always add random jitter to exponential backoff.
+- **Idempotency:** Write to a temporary file (part.parquet.tmp) and atomically rename on completion so failed runs never leave corrupt half-written Parquet files.
+- **Testing:** Never hit live APIs in unit tests. Use pytest fixtures with responses or unittest.mock to test 429 rate limits, empty pages, and malformed JSON.
+
+## Interview Q&A
+
+<details>
+<summary><strong>Why are generators critical in Python data pipelines?</strong></summary>
+
+Generators evaluate lazily via `yield`, keeping memory usage constant O(1) regardless of dataset size. You can stream a 50 GB file line-by-line, transform records, and flush micro-batches to Parquet or S3 without ever exhausting container RAM.
+</details>
+
+<details>
+<summary><strong>Why is cursor-based pagination preferred over offset-based pagination for ingestion?</strong></summary>
+
+If new rows are inserted while you paginate with `OFFSET/LIMIT`, records shift and you either duplicate or skip rows. Cursor pagination (using a monotonic ID or timestamp token) guarantees stable, O(1) indexed reads even under concurrent writes.
+</details>
+
+<details>
+<summary><strong>When should you choose Parquet vs. Avro in a data platform?</strong></summary>
+
+Use <strong>Avro</strong> for row-oriented streaming (Kafka + Schema Registry) and fast append-only serialization with strong schema evolution. Use <strong>Parquet</strong> for analytical storage in S3/ADLS because columnar encoding, column pruning, and row-group min/max stats make OLAP scans 10–100x faster.
+</details>
+
+<details>
+<summary><strong>How do you structure pytest tests for an API ingestion script?</strong></summary>
+
+Separate HTTP transport from transformation logic. Use `pytest` fixtures for sample payloads, mock HTTP responses (testing 200 multi-page, 429 retry-after, 500 failure, and timeout), and use `tmp_path` to validate the generated Parquet schema and row count.
+</details>
+
+## Hands-On Exercise
+
+Build a CLI API-to-Parquet ingestion script with cursor pagination, exponential backoff retries, structured logging, atomic file output, and a `pytest` suite achieving >85% coverage.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-02" items={["Can solve DE-focused Python DSA problems (hash maps, two pointers, sorting, generators).","Built a tested API-to-Parquet utility with retries, pagination, logging, and pytest mocks.","Can clearly explain JSON vs. Avro vs. Parquet trade-offs."]} />

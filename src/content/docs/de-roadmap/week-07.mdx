@@ -1,0 +1,105 @@
+---
+title: "Week 7 — Snowflake & dbt"
+description: "Master Snowflake decoupled compute/storage, micro-partition pruning, Streams & Tasks, and production dbt incremental models & SCD2 snapshots."
+sidebar:
+  order: 7
+  label: "W7: Snowflake & dbt"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Analytics teams struggle when transformation SQL lives in undocumented stored procedures with no version control, no automated data-quality tests, and runaway warehouse compute bills caused by full-table daily rebuilds.
+
+## Under the Hood
+
+- <strong>Snowflake 3-Layer Architecture:</strong> (1) <em>Cloud Services</em> (auth, optimizer, metadata), (2) <em>Virtual Warehouses</em> (independent MPP compute clusters—isolate BI from ETL), and (3) <em>Centralized Storage</em> (compressed, immutable <strong>Micro-Partitions</strong> of 50–500 MB uncompressed).
+- <strong>Pruning &amp; Clustering:</strong> Cloud Services tracks min/max values for every column in every micro-partition, skipping 99% of partitions automatically. For multi-TB tables whose natural ingestion order doesn't match query filters, define a <strong>Clustering Key</strong>.
+- <strong>Zero-Copy Cloning &amp; Streams/Tasks:</strong> `CREATE TABLE dev_orders CLONE prod_orders` copies only metadata pointers (instant, $0 extra storage until mutated). <strong>Streams</strong> capture CDC deltas on a table; <strong>Tasks</strong> schedule SQL runs when a stream has data.
+- <strong>dbt Core Materializations:</strong> `view` (zero storage, computed on read), `table` (fast read, full rebuild), `incremental` (processes only new rows via `is_incremental()` + `merge`), and `ephemeral` (inlined CTE). <strong>dbt Snapshots</strong> automate SCD Type 2 out of the box.
+
+## Production Reference Code
+
+```sql title="dbt/models/marts/fct_orders.sql"
+{{
+  config(
+    materialized='incremental',
+    unique_key='order_id',
+    incremental_strategy='merge',
+    cluster_by=['order_date'],
+    on_schema_change='append_new_columns'
+  )
+}}
+
+WITH src AS (
+    SELECT
+        order_id,
+        customer_id,
+        order_date,
+        status,
+        amount_usd,
+        updated_at
+    FROM {{ ref('stg_orders') }}
+    {% if is_incremental() %}
+      -- 3-day lookback handles late-arriving updates idempotently
+      WHERE updated_at >= (
+          SELECT DATEADD(day, -3, MAX(updated_at)) FROM {{ this }}
+      )
+    {% endif %}
+)
+SELECT * FROM src
+
+/* --- schema.yml Tests (paired with this model) ---
+models:
+  - name: fct_orders
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['pending', 'paid', 'shipped', 'refunded']
+*/
+```
+
+## Common Pitfalls
+
+- **Snowflake Cost:** Set AUTO_SUSPEND = 60 seconds and Resource Monitors on every Virtual Warehouse. Scaling UP (XS → L) speeds up complex queries; scaling OUT (multi-cluster) solves concurrency queues.
+- **dbt Incremental Drift:** Without a lookback window (e.g., -3 days), late-arriving records get missed permanently. Always pair incremental models with a unique_key merge strategy.
+- **Over-Clustering:** Snowflake Automatic Clustering consumes background credits continuously. Only add clustering keys on multi-TB tables with high partition overlap.
+- **Testing Gaps:** Generic tests (unique, not_null) aren't enough—add singular SQL tests for business invariants (e.g., revenue_after_discount >= 0).
+
+## Interview Q&A
+
+<details>
+<summary><strong>How does Snowflake separate storage and compute, and why is it powerful?</strong></summary>
+
+Data lives in centralized cloud object storage as immutable micro-partitions, while Virtual Warehouses are stateless MPP clusters that spin up/down in seconds. You can run an XL warehouse for nightly dbt ETL and an S multi-cluster warehouse for Tableau BI on the exact same data with zero resource contention.
+</details>
+
+<details>
+<summary><strong>When should you scale a Snowflake warehouse UP vs. OUT?</strong></summary>
+
+Scale <strong>UP</strong> (resize M → L → XL) when a single heavy query spills to remote disk or runs too slowly. Scale <strong>OUT</strong> (add clusters in a multi-cluster warehouse) when many concurrent BI users experience query queueing.
+</details>
+
+<details>
+<summary><strong>How do dbt Snapshots implement SCD Type 2?</strong></summary>
+
+You configure a snapshot with a `unique_key` and either a `timestamp` strategy (comparing `updated_at`) or `check` strategy (comparing column hashes). dbt automatically maintains `dbt_valid_from` and `dbt_valid_to` columns on every run.
+</details>
+
+<details>
+<summary><strong>Explain Snowflake Zero-Copy Cloning and a practical CI/CD use case for it.</strong></summary>
+
+Zero-Copy Cloning creates a new database/schema/table by copying only metadata references to existing micro-partitions—instantaneous and free until rows diverge. In CI/CD, you clone `PROD` into `PR_123_DB`, run `dbt build` on the PR branch against real production data, validate tests, and drop the clone.
+</details>
+
+## Hands-On Exercise
+
+Build a dbt Core project on Snowflake (free trial) with staging views, an incremental MERGE fact table, an SCD Type 2 snapshot, generic + singular data tests, and generated lineage docs. Publish <strong>Snowflake + dbt Field Guide</strong>.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-07" items={["Can explain Snowflake micro-partitions, clustering keys, scale-up vs. scale-out, and zero-copy cloning.","Implemented dbt incremental MERGE models, SCD2 snapshots, and automated quality tests.","Published Snowflake + dbt Field Guide with lineage graph."]} />

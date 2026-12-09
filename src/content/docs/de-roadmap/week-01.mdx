@@ -1,0 +1,115 @@
+---
+title: "Week 1 — SQL & Query Optimization"
+description: "Master analytical window functions, recursive graph queries, execution plans, indexing, and anti-join semantics."
+sidebar:
+  order: 1
+  label: "W1: SQL & Query Optimization"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Analytical databases routinely require deduplication, rolling 7-day metrics, sessionization, hierarchical rollups, and finding missing records across billions of rows. Naive self-joins and correlated subqueries trigger O(N²) execution plans, spilling to disk and timing out in production—and failing technical screens.
+
+## Under the Hood
+
+- <strong>Logical Execution Order:</strong> SQL does not execute top-to-bottom. The engine evaluates `FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `WINDOW` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`. This explains why you cannot filter a window function directly in `WHERE` (use a CTE or `QUALIFY`).
+- <strong>Window Frames &amp; Partitioning:</strong> Window functions sort data within each `PARTITION BY` bucket. `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` counts physical rows, whereas `RANGE` groups peer ties by value (e.g., 7 calendar days even with gaps).
+- <strong>Execution Plans (`EXPLAIN ANALYZE`):</strong> Inspect actual rows vs. estimated rows (stale statistics cause bad plans). Watch for <em>Seq Scan</em> on large filtered tables, <em>Nested Loop</em> joins exploding on high cardinality (prefer <em>Hash Join</em> or <em>Merge Join</em>), and <em>External Merge Disk</em> sorts.
+- <strong>B-Tree vs. BRIN Indexes &amp; Partitioning:</strong> B-Tree stores pointers for every key (ideal for high-selectivity point lookups). <strong>BRIN</strong> (Block Range Index) stores only min/max per 128-page block—tiny footprint, ideal for append-only time-series tables. Range partitioning on `event_date` enables <em>partition pruning</em> so queries skip irrelevant files entirely.
+- <strong>Anti-Joins &amp; Semi-Joins:</strong> Use `NOT EXISTS` (Anti-Join) instead of `NOT IN`. If the subquery in `NOT IN` returns even a single `NULL`, the entire predicate evaluates to `UNKNOWN` and returns zero rows.
+
+![Logical SQL evaluation order and where partition pruning, indexes, and window functions execute.](/diagrams/week-01.svg)
+
+*Logical SQL evaluation order and where partition pruning, indexes, and window functions execute.*
+
+## Production Reference Code
+
+```sql title="sql/interview_patterns.sql"
+-- 1. Rolling 7-Day Revenue & Deduplication with Window Functions
+WITH daily_rev AS (
+    SELECT
+        order_date,
+        customer_id,
+        SUM(amount_usd) AS daily_total,
+        ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn
+    FROM fact_orders
+    WHERE order_date >= CURRENT_DATE - INTERVAL '90 days'
+    GROUP BY order_date, customer_id
+)
+SELECT
+    order_date,
+    customer_id,
+    daily_total,
+    LAG(daily_total, 1, 0) OVER (PARTITION BY customer_id ORDER BY order_date) AS prev_day,
+    SUM(daily_total) OVER (
+        PARTITION BY customer_id
+        ORDER BY order_date
+        ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+    ) AS rolling_7d_rev
+FROM daily_rev;
+
+-- 2. Recursive CTE: Org Chart Hierarchy Traversal
+WITH RECURSIVE org_tree AS (
+    SELECT emp_id, manager_id, full_name, 1 AS depth, ARRAY[emp_id] AS path
+    FROM employees
+    WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.emp_id, e.manager_id, e.full_name, t.depth + 1, t.path || e.emp_id
+    FROM employees e
+    JOIN org_tree t ON e.manager_id = t.emp_id
+    WHERE NOT (e.emp_id = ANY(t.path)) -- cycle guard
+)
+SELECT * FROM org_tree ORDER BY depth, emp_id;
+
+-- 3. Safe Anti-Join (immune to NULL traps unlike NOT IN)
+SELECT c.customer_id
+FROM dim_customers c
+WHERE NOT EXISTS (
+    SELECT 1 FROM fact_orders o
+    WHERE o.customer_id = c.customer_id
+      AND o.order_date >= DATE '2026-01-01'
+);
+```
+
+## Common Pitfalls
+
+- **Performance:** Wrapping indexed columns in functions like WHERE YEAR(created_at) = 2026 disables index & partition pruning (non-SARGable). Rewrite as created_at >= '2026-01-01' AND created_at &lt; '2027-01-01'.
+- **Correctness (NULLs):** NOT IN returns 0 rows if any subquery value is NULL. Always prefer NOT EXISTS or LEFT JOIN ... WHERE right.key IS NULL.
+- **Memory & Spill:** High-cardinality DISTINCT or ORDER BY without supporting indexes causes external disk sorts. Check EXPLAIN (ANALYZE, BUFFERS) for temp written blocks.
+- **Rank Ties:** RANK() skips numbers after ties (1,1,3); DENSE_RANK() does not (1,1,2); ROW_NUMBER() breaks ties arbitrarily unless ORDER BY is deterministic.
+
+## Interview Q&A
+
+<details>
+<summary><strong>What is the difference between ROWS and RANGE in a window frame clause?</strong></summary>
+
+<strong>ROWS</strong> defines the frame by a fixed physical offset of rows relative to the current row (e.g., `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`). <strong>RANGE</strong> defines the frame logically by value—so duplicate ORDER BY values (ties) are included together, and you can use intervals like `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` even when dates have gaps.
+</details>
+
+<details>
+<summary><strong>Why did my query do a Sequential Scan even though an index exists on the filtered column?</strong></summary>
+
+The query planner skips an index when: (1) selectivity is low (e.g., >10–15% of the table matches), making sequential I/O cheaper than random index lookups; (2) the predicate is non-SARGable (e.g., `LOWER(email) = ...`); (3) table statistics are stale (run `ANALYZE`); or (4) implicit type casting occurs between column and literal.
+</details>
+
+<details>
+<summary><strong>When would you choose a BRIN index over a B-Tree index?</strong></summary>
+
+Choose <strong>BRIN</strong> for massive, append-only tables where values correlate physically with disk order (e.g., `event_timestamp` in an immutable log table). A BRIN index can be 1000x smaller than a B-Tree while still pruning 99% of disk blocks. Use B-Tree for random point lookups, joins, and unique constraints.
+</details>
+
+<details>
+<summary><strong>How do you prevent infinite loops in a Recursive CTE?</strong></summary>
+
+Track visited node IDs in an array/path column and add a guard predicate `WHERE NOT (child.id = ANY(tree.path))`, plus an optional `depth < 20` hard cap. PostgreSQL 14+ also supports the native `CYCLE id SET is_cycle USING path` clause.
+</details>
+
+## Hands-On Exercise
+
+Solve 40 medium-to-hard SQL problems (focusing on top-N per group, retention cohorts, gaps-and-islands, and running totals), run `EXPLAIN ANALYZE` on a 1M-row Postgres table with B-Tree vs. Range Partitioning, and publish your <strong>SQL Interview Patterns</strong> guide.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-01" items={["Can explain and implement RANK, DENSE_RANK, ROW_NUMBER, LEAD/LAG, and rolling frames without assistance.","Can read EXPLAIN ANALYZE output and diagnose Seq Scans, Hash vs. Nested Loop joins, and partition pruning.","Notes and 40 solved SQL patterns are committed and live on timbal.dev."]} />

@@ -1,0 +1,1568 @@
+---
+title: "Python Part 2 — Lists, Comprehensions, Counter & Dictionaries (Days 8–13)"
+description: "Move from syntax to the data structures interviews test most: lists, list comprehensions, frequency counting with Counter, dictionaries and nested (JSON-like) dictionaries."
+sidebar:
+  order: 2
+  label: "Python Part 2: Lists, Dicts & Counting (Days 8–13)"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+| Day | Topic | Core question it answers |
+| --- | --- | --- |
+| 8 | Lists — introduction &amp; core methods | How do I store and manipulate ordered collections (files, tables, records)? |
+| 9 | List comprehensions | How do I build/filter/transform lists concisely and readably? |
+| 10 | Frequency counting &amp; `Counter` | How do I count, find duplicates and find the most common values? |
+| 11 | Dictionaries — introduction | How do I store labelled data (configs, records) and look it up safely? |
+| 12 | Dictionary operations | How do I clean, convert, transform and count with dictionaries? |
+| 13 | Nested dictionaries | How do I handle JSON / API / AWS responses with several levels? |
+| + | HackerRank &amp; LeetCode guides | How do I submit code correctly on coding platforms? |
+
+## Day 8 — Lists: Introduction and Core Methods
+
+> **Core question:** How do I store and manipulate ordered collections (files, tables, records)?
+
+### 8.1 What is a list?
+
+A <strong>list</strong> is an <strong>ordered, mutable collection</strong> of items, written with square brackets.
+
+- <strong>Ordered:</strong> items keep their position (index). The order you insert is the order you get back.
+- <strong>Mutable:</strong> items can be changed, added or removed after creation.
+- A list can hold any types (even mixed) and <strong>allows duplicates</strong>.
+
+```python
+tables = ['customers', 'orders', 'products', 'returns']
+print(tables)
+```
+
+```text
+['customers', 'orders', 'products', 'returns']
+```
+
+In Data Engineering lists hold file names, table names, column names, partition values, and records to process.
+
+### 8.2 Accessing elements — indexing and slicing
+
+```python
+tables = ['customers', 'orders', 'products', 'returns']
+
+print(tables[0])       # customers
+print(tables[1])       # orders
+print(tables[-1])      # returns
+print(tables[1:3])     # ['orders', 'products']
+print(tables[::-1])    # ['returns', 'products', 'orders', 'customers']
+```
+
+| Idea | Rule |
+| --- | --- |
+| Indexes start at <strong>0</strong> | `tables[0]` is the first item |
+| Negative indexes count from the end | `tables[-1]` last, `tables[-2]` second-last |
+| Slice `list[start:stop]` | Includes `start`, <strong>excludes</strong> `stop` |
+| Slice with step `list[start:stop:step]` | `[::-1]` means "whole list, stepping backwards" = reversed copy |
+
+➕ <strong>Extra facts</strong>
+
+- A slice always creates a <strong>new list</strong> (a shallow copy). `tables[:]` is a quick copy.
+- <strong>Out-of-range index</strong> → `IndexError: list index out of range` (e.g. `[1][3]`). But an <strong>out-of-range slice</strong> does <em>not</em> raise an error — `[1, 2, 3][5:10]` returns `[]`.
+- ➕ `tables[:2]` = first two; `tables[2:]` = from index 2 to the end; `tables[-2:]` = last two.
+
+### 8.3 Modifying elements
+
+```python
+tables = ['customers', 'orders', 'products']
+tables[1] = 'sales_orders'
+print(tables)          # ['customers', 'sales_orders', 'products']
+```
+
+### 8.4 Useful operations
+
+```python
+tables = ['customers', 'orders', 'products']
+
+print(len(tables))             # 3
+print('orders' in tables)      # True
+print('payments' in tables)    # False
+```
+
+➕ More built-ins: `min(nums)`, `max(nums)`, `sum(nums)`, `list.count(x)` (how many times `x` appears), `list.index(x)` (position of first `x`; raises `ValueError` if absent), `+` (concatenate lists), `*` (repeat: `[0] * 3` → `[0, 0, 0]`).
+
+### 8.5 Looping through a list
+
+```python
+tables = ['customers', 'orders', 'products']
+
+for table in tables:
+    print(f'Processing: {table}')
+```
+
+```text
+Processing: customers
+Processing: orders
+Processing: products
+```
+
+➕ `for i, table in enumerate(tables):` gives index and value together (`enumerate(tables, start=1)` to count from 1).
+
+### 8.6 Core list methods
+
+```python
+data = [3, 1, 4, 1, 5, 9, 2]
+
+data.append(6)        # add ONE item at the end
+data.extend([7, 8])   # add EACH item of an iterable at the end
+data.insert(0, 99)    # insert 99 at index 0
+
+print(data)
+```
+
+```text
+[99, 3, 1, 4, 1, 5, 9, 2, 6, 7, 8]
+```
+
+| Method | What it does | Returns |
+| --- | --- | --- |
+| `append(x)` | Adds `x` as a single item at the end | `None` |
+| `extend(iterable)` | Adds every item of the iterable at the end | `None` |
+| `insert(i, x)` | Inserts `x` before index `i` | `None` |
+| `remove(x)` | Removes the <strong>first</strong> item equal to `x` (by value) | `None` |
+| `pop()` / `pop(i)` | Removes and <strong>returns</strong> the item at the end / at index `i` (by position) | the removed item |
+| `sort()` | Sorts the list <strong>in place</strong> | `None` |
+| `reverse()` | Reverses the list <strong>in place</strong> | `None` |
+| `clear()` | Removes all items | `None` |
+| `copy()` | Returns a shallow copy | new list |
+
+#### Removing items
+
+```python
+data = [10, 20, 30, 40]
+
+data.remove(20)         # remove by VALUE
+popped = data.pop()     # remove by POSITION (last item by default)
+
+print(data)     # [10, 30]
+print(popped)   # 40
+```
+
+- ⚠️ `remove(x)` raises `ValueError` if `x` is not in the list; `pop()` on an empty list raises `IndexError`.
+- ➕ `del data[1]` also removes by index (and `del data[1:3]` removes a slice) but returns nothing.
+- ➕ `remove()` deletes only the <strong>first</strong> match.
+
+#### Sorting
+
+```python
+data = [3, 1, 4, 1, 5, 9, 2]
+data.sort()
+print(data)             # [1, 1, 2, 3, 4, 5, 9]
+```
+
+- Descending: `data.sort(reverse=True)`.
+- ➕ <strong>`sort()` vs `sorted()`:</strong> `list.sort()` changes the list in place and returns `None`; `sorted(list)` returns a <strong>new</strong> sorted list and leaves the original unchanged.
+- ⚠️ `data = data.sort()` is a classic bug — it sets `data` to `None`.
+- ➕ `sort(key=...)` sorts by a rule, e.g. `names.sort(key=len)` (by length). Python's sort is <strong>stable</strong> (equal items keep their original order).
+
+#### `append()` vs `extend()` (a common interview question)
+
+```python
+a = [1, 2, 3]
+b = [1, 2, 3]
+
+a.append([4, 5])
+b.extend([4, 5])
+
+print(a)   # [1, 2, 3, [4, 5]]   ← the whole list became ONE item (nested list)
+print(b)   # [1, 2, 3, 4, 5]     ← items added separately
+```
+
+:::note
+✅ <strong>Clarification:</strong> the lesson says `extend()` adds items "from another list". Precisely, it accepts <strong>any iterable</strong>. That includes strings, where each <em>character</em> is added: `x = [1, 2]; x.extend("ab")` → `[1, 2, 'a', 'b']`.
+:::
+
+#### Lists and aliasing (mutability gotcha)
+
+```python
+a = [1, 2]
+b = a            # b is the SAME list, not a copy
+b.append(3)
+print(a)         # [1, 2, 3]
+
+c = a.copy()     # a real (shallow) copy
+```
+
+➕ A shallow copy copies the outer list only; any nested lists inside are still shared. Use `copy.deepcopy()` when you need fully independent nested data. Another trap: `[[0] * 3] * 3` creates three references to the <strong>same</strong> inner list.
+
+#### Performance facts ➕
+
+Python lists are dynamic arrays. Indexing and `append()` and `pop()` (from the end) are fast; `insert(0, x)`, `remove(x)`, `pop(0)` and `x in my_list` need to scan/shift items and take time proportional to the list length (O(n)).
+
+### 8.7 Assignment 1 — worked solutions
+
+<strong>Q1 — `append()` vs `extend()`, `remove()` vs `pop()`</strong>
+
+| Method | Explanation | Example | Data Engineering use |
+| --- | --- | --- | --- |
+| `append(x)` | Adds one item | `files.append('mar.csv')` | Add one newly arrived file to a processing queue |
+| `extend(items)` | Adds many items | `files.extend(['apr.csv', 'may.csv'])` | Merge a batch of new files into the list |
+| `remove(x)` | Deletes first item with that <strong>value</strong> | `tables.remove('temp_table')` | Drop a table name you know you don't want |
+| `pop(i)` | Deletes (and returns) item at that <strong>position</strong> | `last = queue.pop()` | Take the last/next job from a work list |
+
+<strong>Q2 — List operations</strong>
+
+```python
+tables = ["customers", "orders", "products", "returns", "payments"]
+
+print(tables[0])                       # customers
+print(tables[-1])                      # payments
+
+tables.append("sales")
+tables.extend(["shipments", "inventory"])
+tables.remove("orders")
+
+print(tables)
+# ['customers', 'products', 'returns', 'payments', 'sales', 'shipments', 'inventory']
+```
+
+<strong>Q3 — Processing tables</strong>
+
+```python
+tables = ["customers", "orders", "products", "returns"]
+
+for table in tables:
+    print(f"Starting load for {table}")
+    print(f"Completed load for {table}")
+    print()          # blank line between tables
+```
+
+<strong>Q4 — Sorting</strong>
+
+```python
+numbers = [8, 3, 1, 9, 2, 6]
+
+print(sorted(numbers))                 # [1, 2, 3, 6, 8, 9]
+print(sorted(numbers, reverse=True))   # [9, 8, 6, 3, 2, 1]
+```
+
+Using `sorted()` keeps the original list intact, so both orders can be produced from the same list.
+
+<strong>Q5 — Reverse using slicing</strong>
+
+```python
+numbers = [8, 3, 1, 9, 2, 6]
+print(numbers[::-1])     # [6, 2, 9, 1, 3, 8]
+```
+
+(`reverse()` changes the list in place; `reversed()` returns an iterator; `[::-1]` creates a new reversed list.)
+
+<strong>Bonus — `add_if_new`</strong>
+
+```python
+def add_if_new(processed_files, new_file):
+    if new_file not in processed_files:
+        processed_files.append(new_file)
+    return processed_files
+
+processed = ["jan.csv", "feb.csv"]
+add_if_new(processed, "mar.csv")
+add_if_new(processed, "feb.csv")
+print(processed)     # ['jan.csv', 'feb.csv', 'mar.csv']
+```
+
+The function modifies the list passed in (lists are mutable) <em>and</em> returns it. ➕ For very large collections of processed files, a `set` gives much faster membership checks.
+
+### 8.8 Assignment 2 — HackerRank practice
+
+#### (a) HackerRank "Lists"
+
+You receive `N` commands (one per line) and apply each to an initially empty list: `insert i e`, `print`, `remove e`, `append e`, `sort`, `pop`, `reverse`.
+
+```python
+N = int(input())
+arr = []
+
+for _ in range(N):
+    cmd, *args = input().split()
+    if cmd == "insert":
+        arr.insert(int(args[0]), int(args[1]))
+    elif cmd == "print":
+        print(arr)
+    elif cmd == "remove":
+        arr.remove(int(args[0]))
+    elif cmd == "append":
+        arr.append(int(args[0]))
+    elif cmd == "sort":
+        arr.sort()
+    elif cmd == "pop":
+        arr.pop()
+    elif cmd == "reverse":
+        arr.reverse()
+```
+
+Sample (12 commands: `insert 0 5`, `insert 1 10`, `insert 0 6`, `print`, `remove 6`, `append 9`, `append 1`, `sort`, `print`, `pop`, `reverse`, `print`) gives:
+
+```text
+[6, 5, 10]
+[1, 5, 9, 10]
+[9, 5, 1]
+```
+
+#### (b) HackerRank "Find the Runner-Up Score"
+
+Input: `n` on the first line, then `n` scores on the second line. Output: the <strong>second-highest distinct</strong> score.
+
+```python
+n = int(input())
+scores = list(map(int, input().split()))
+
+print(sorted(set(scores))[-2])
+```
+
+For `2 3 6 6 5` the answer is `5`.
+
+:::caution
+⚠️ <strong>Duplicate trap:</strong> `sorted(scores)[-2]` would give `6` (the duplicate maximum). That is why you must remove duplicates (`set`) first, or skip values equal to the maximum.
+:::
+
+### 8.9 Assignment 3 — LeetCode practice
+
+<strong>Move Zeroes</strong> — move all `0`s to the end, keep the order of other items, modify the list <strong>in place</strong>.
+
+```python
+def move_zeroes(nums):
+    pos = 0                       # next position for a non-zero value
+    for n in nums:
+        if n != 0:
+            nums[pos] = n
+            pos += 1
+    for i in range(pos, len(nums)):
+        nums[i] = 0               # fill the rest with zeros
+
+nums = [0, 1, 0, 3, 12]
+move_zeroes(nums)
+print(nums)                       # [1, 3, 12, 0, 0]
+```
+
+Tested: `[0,0,1]` → `[1,0,0]`, `[1,2,3]` → `[1,2,3]`, `[0]` → `[0]`. ✅ <strong>Clarification:</strong> on LeetCode this problem's method returns nothing (`None`); the judge inspects the <strong>modified</strong> `nums`. The "Output" lines in the assignment show the list's final state.
+
+<strong>Find Largest Number (no `max()`/`sort()`)</strong>
+
+```python
+def find_largest(nums):
+    largest = nums[0]             # assume the first is the largest
+    for n in nums[1:]:
+        if n > largest:
+            largest = n
+    return largest
+
+print(find_largest([4, 8, 1, 9, 3]))     # 9
+print(find_largest([100]))               # 100
+print(find_largest([-5, -2, -10]))       # -2
+```
+
+:::caution
+⚠️ Don't start with `largest = 0` — it fails for all-negative lists. ➕ An empty list would raise `IndexError`; real code should handle that case.
+:::
+
+:::tip[Key Takeaways]
+- Lists are ordered, mutable, allow duplicates; indexes start at 0; slices exclude `stop`.
+- `append` (one item) vs `extend` (each item of an iterable); `remove` (by value) vs `pop` (by position).
+- `sort()` is in place and returns `None`; `sorted()` returns a new list; `[::-1]` reverses via slicing.
+- Beware aliasing: `b = a` doesn't copy.
+:::
+
+---
+
+## Day 9 — List Comprehensions
+
+> **Core question:** How do I build/filter/transform lists concisely and readably?
+
+A <strong>list comprehension</strong> builds a new list in a single, readable expression.
+
+### 9.1 Loop vs comprehension
+
+```python
+numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+# Traditional loop
+evens = []
+for n in numbers:
+    if n % 2 == 0:
+        evens.append(n)
+
+# List comprehension — same result
+evens = [n for n in numbers if n % 2 == 0]
+print(evens)        # [2, 4, 6, 8, 10]
+```
+
+### 9.2 Syntax — three parts
+
+```python
+[expression for item in iterable if condition]
+```
+
+| Part | Meaning |
+| --- | --- |
+| <strong>Expression</strong> | What is added to the new list (can transform the item) |
+| <strong>Loop</strong> (`for item in iterable`) | Where the values come from |
+| <strong>Condition</strong> (optional `if`) | Which items are included (filter) |
+
+### 9.3 Examples from the lesson
+
+```python
+# Squares
+numbers = [1, 2, 3, 4, 5]
+squares = [n**2 for n in numbers]               # [1, 4, 9, 16, 25]
+
+# Uppercase table names
+tables = ['customers', 'orders', 'products']
+upper_tables = [t.upper() for t in tables]      # ['CUSTOMERS', 'ORDERS', 'PRODUCTS']
+
+# Filter CSV files
+files = ['customers.csv', 'orders.csv', 'error.log', 'products.csv']
+csv_files = [f for f in files if f.endswith('.csv')]
+# ['customers.csv', 'orders.csv', 'products.csv']
+```
+
+### 9.4 ➕ Important extra details
+
+<strong>`if` at the end = filter; `if … else` at the front = transform.</strong> These are different:
+
+```python
+# FILTER (keeps only some items): condition goes at the END
+[n for n in range(1, 6) if n % 2 == 0]              # [2, 4]
+
+# TRANSFORM with if/else (keeps all items): conditional expression goes at the FRONT
+[n if n % 2 == 0 else -n for n in range(1, 6)]      # [-1, 2, -3, 4, -5]
+```
+
+<strong>Multiple loops</strong> read in the same order as nested `for` loops:
+
+```python
+[[i, j] for i in range(2) for j in range(2)]
+# [[0, 0], [0, 1], [1, 0], [1, 1]]
+```
+
+<strong>Other comprehensions exist too:</strong>
+
+| Kind | Syntax | Result |
+| --- | --- | --- |
+| List | `[x for x in items]` | `list` |
+| Set | `{x % 3 for x in range(10)}` | `set` → `{0, 1, 2}` |
+| Dict | `{n: n*n for n in range(3)}` | `{0: 0, 1: 1, 2: 4}` |
+| Generator | `(x*x for x in items)` | lazy iterator (not a list) — memory-friendly for huge data |
+
+<strong>Other facts</strong>
+
+- A comprehension builds a <strong>new</strong> list; it doesn't modify the original.
+- Variables used inside a comprehension are local to it (Python 3).
+- Comprehensions are typically a bit faster than an equivalent `append` loop, but the real reason to use them is clarity.
+- You can't use `break`/`continue` inside a comprehension, and you shouldn't use one just to run side effects (e.g. `[print(x) for x in items]`) — use a normal loop.
+
+### 9.5 Assignment 1 — worked solutions
+
+<strong>Q1 — Rewrite as a comprehension</strong>
+
+```python
+result = [x ** 2 for x in range(1, 11) if x % 2 != 0]
+print(result)       # [1, 9, 25, 49, 81]
+```
+
+Three parts: expression `x ** 2`; loop `for x in range(1, 11)`; condition `if x % 2 != 0`.
+
+<em>Prefer a normal loop when:</em> the logic needs several statements, `try/except` error handling, logging, `break`/`continue`, or multiple nested conditions that would make a one-liner hard to read.
+
+<strong>Q2 — Basic practice</strong>
+
+```python
+numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+evens = [n for n in numbers if n % 2 == 0]   # [2, 4, 6, 8, 10]
+odds  = [n for n in numbers if n % 2 != 0]   # [1, 3, 5, 7, 9]
+squares = [n ** 2 for n in numbers]          # [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+cubes = [n ** 3 for n in numbers]            # [1, 8, 27, 64, 125, 216, 343, 512, 729, 1000]
+```
+
+<strong>Q3 — Strings</strong>
+
+```python
+tables = ["customers", "orders", "products", "returns"]
+
+upper = [t.upper() for t in tables]      # ['CUSTOMERS', 'ORDERS', 'PRODUCTS', 'RETURNS']
+long_names = [t for t in tables if len(t) > 7]   # ['customers', 'products']
+lengths = [len(t) for t in tables]       # [9, 6, 8, 7]
+```
+
+(`returns` has exactly 7 characters, so it is <strong>not</strong> longer than 7.)
+
+<strong>Q4 — File filtering</strong>
+
+```python
+files = ["customers.csv", "orders.csv", "error.log",
+         "products.csv", "temp.txt", "sales.csv"]
+
+csv_files = [f for f in files if f.endswith(".csv")]
+# ['customers.csv', 'orders.csv', 'products.csv', 'sales.csv']
+
+non_csv = [f for f in files if not f.endswith(".csv")]
+# ['error.log', 'temp.txt']
+
+no_ext = [f.rsplit(".", 1)[0] for f in files]
+# ['customers', 'orders', 'error', 'products', 'temp', 'sales']
+```
+
+:::note
+✅ <strong>Clarification:</strong> `f.split(".")[0]` also works here, but breaks for names with several dots (`data.v2.csv` → `data`). `rsplit(".", 1)[0]` splits only at the <strong>last</strong> dot; `pathlib.Path(f).stem` is the standard-library way.
+:::
+
+<strong>Q5 — Reflection (model points)</strong> Comprehensions improve readability for simple filter/transform tasks that fit on one line, because the intent is visible at a glance. They hurt readability when they get long, deeply nested or contain complex conditions — a short loop is easier to read, debug and log. Shorter is <strong>not</strong> always better; in production Data Engineering, readable and maintainable code beats clever code.
+
+### 9.6 Assignment 2 — HackerRank practice
+
+<strong>List Comprehensions</strong> — read integers `x`, `y`, `z`, `n` (each on its own line) and print all `[i, j, k]` with `0 ≤ i ≤ x`, `0 ≤ j ≤ y`, `0 ≤ k ≤ z` and `i + j + k != n`, in increasing order:
+
+```python
+x = int(input())
+y = int(input())
+z = int(input())
+n = int(input())
+
+print([[i, j, k]
+       for i in range(x + 1)
+       for j in range(y + 1)
+       for k in range(z + 1)
+       if i + j + k != n])
+```
+
+For `x=y=z=1, n=2`: `[[0, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0], [1, 1, 1]]`.
+
+<strong>Nested Lists</strong> — read `N`, then for each student a name line and a grade line; print the names of the students with the <strong>second lowest grade</strong>, alphabetically, one per line.
+
+```python
+n = int(input())
+students = []
+for _ in range(n):
+    name = input()
+    score = float(input())
+    students.append([name, score])
+
+second_lowest = sorted({s[1] for s in students})[1]   # distinct grades, 2nd smallest
+
+for name in sorted(s[0] for s in students if s[1] == second_lowest):
+    print(name)
+```
+
+(For Harry 37.21, Berry 37.21, Tina 37.2, Akriti 41, Harsh 39 → `Berry`, `Harry`.)
+
+### 9.7 Assignment 3 — LeetCode "Missing Number"
+
+The list has `n` numbers taken from `0…n` with exactly one missing. The sum of `0…n` is `n(n+1)/2`; subtract the actual sum.
+
+```python
+def missing_number(nums):
+    n = len(nums)                       # n = how many numbers are in the list
+    expected_sum = n * (n + 1) // 2
+    return expected_sum - sum(nums)
+
+print(missing_number([3, 0, 1]))                    # 2
+print(missing_number([0, 1]))                       # 2
+print(missing_number([9, 6, 4, 2, 3, 5, 7, 0, 1]))  # 8
+print(missing_number([0]))                          # 1
+```
+
+:::note
+✅ <strong>Clarification:</strong> in the hint, `n` is <strong>`len(nums)`</strong> (the top of the range `0…n`), not any value in the list. ➕ The XOR approach (`n ^ i ^ nums[i]` for all `i`) also works with O(1) extra space and no large sums. Data Engineering link: finding missing partitions/files/IDs in a sequence.
+:::
+
+:::tip[Key Takeaways]
+- `[expression for item in iterable if condition]` — expression, loop, optional filter.
+- Filter `if` goes at the end; `if/else` transformation goes at the front.
+- Use comprehensions for simple transforms; use loops when logic gets complex.
+- Missing number = expected sum − actual sum.
+:::
+
+---
+
+## Day 10 — Frequency Counting and `Counter`
+
+> **Core question:** How do I count, find duplicates and find the most common values?
+
+<strong>Frequency counting</strong> = counting how many times each value appears. It underlies duplicate detection, most-common values, error-code analysis, majority-element questions and data-quality checks. 💡 <em>Interview signal:</em> "count occurrences", "most frequent", "duplicates", "majority" → think dictionary or `Counter`.
+
+### 10.1 Quick dictionary reminder
+
+```python
+employee = {'name': 'Alice', 'country': 'US'}
+print(employee)      # {'name': 'Alice', 'country': 'US'}
+```
+
+`name` and `country` are <strong>keys</strong>; `Alice` and `US` are <strong>values</strong>. (Dictionaries are covered fully on Days 11–13.)
+
+### 10.2 Manual counting with a dictionary
+
+```python
+regions = ['US', 'EU', 'APAC', 'US', 'US', 'EU', 'APAC', 'US']
+
+freq = {}
+for region in regions:
+    freq[region] = freq.get(region, 0) + 1
+
+print(freq)          # {'US': 4, 'EU': 2, 'APAC': 2}
+```
+
+How it works:
+
+1. `freq` starts empty.
+2. `freq.get(region, 0)` returns the current count, or <strong>0</strong> if the region hasn't been seen yet.
+3. Adding 1 and storing it back updates the count.
+
+Why a dictionary? It maps each unique value (key) to its count (value), with fast lookup by key (average O(1)).
+
+➕ Alternative: `collections.defaultdict(int)` — missing keys start at 0 automatically.
+
+### 10.3 `Counter`
+
+`Counter` (from the `collections` module) counts the items of any iterable automatically.
+
+```python
+from collections import Counter
+
+regions = ['US', 'EU', 'APAC', 'US', 'US', 'EU', 'APAC', 'US']
+counts = Counter(regions)
+
+print(counts)     # Counter({'US': 4, 'EU': 2, 'APAC': 2})
+```
+
+➕ <strong>Facts</strong>
+
+- `Counter` is a <strong>subclass of `dict`</strong>, so dictionary operations (`.items()`, `[key]`, `len()`) work.
+- Looking up a missing key returns <strong>0</strong> instead of raising `KeyError`: `counts['XX']` → `0`.
+- Counting works on strings too: `Counter("hello")` → `Counter({'l': 2, 'h': 1, 'e': 1, 'o': 1})`.
+- Other methods: `update()`, `subtract()`, `elements()`, and `+`/`-` between Counters (`Counter(a=2) + Counter(a=1, b=1)` → `Counter({'a': 3, 'b': 1})`).
+
+### 10.4 `most_common()`
+
+```python
+print(counts.most_common(1))   # [('US', 4)]
+print(counts.most_common(2))   # [('US', 4), ('EU', 2)]
+```
+
+- Returns a <strong>list of `(value, count)` tuples</strong>, highest count first.
+- `most_common()` with no argument returns everything, sorted.
+- ➕ Items with equal counts appear in the order they were first encountered (Python 3.7+).
+
+### 10.5 Finding duplicates
+
+```python
+customer_ids = [101, 102, 103, 101, 105, 102, 106]
+counts = Counter(customer_ids)
+
+for customer_id, count in counts.items():
+    if count > 1:
+        print(customer_id)       # 101  then  102
+```
+
+Duplicate IDs (customer, order, transaction) are a serious data-quality problem before loading a warehouse.
+
+➕ One-line version: `[k for k, v in counts.items() if v > 1]` → `[101, 102]`.
+
+### 10.6 Most common error code
+
+```python
+error_codes = ['404', '500', '404', '200', '404', '500']
+counts = Counter(error_codes)
+
+print(counts)                   # Counter({'404': 3, '500': 2, '200': 1})
+print(counts.most_common(1))    # [('404', 3)]
+```
+
+### 10.7 Majority element (interview pattern)
+
+An element that appears <strong>more than n/2 times</strong>:
+
+```python
+nums = [2, 2, 1, 1, 1, 2, 2]
+counts = Counter(nums)
+
+for num, count in counts.items():
+    if count > len(nums) / 2:
+        print(num)          # 2
+```
+
+(`2` appears 4 times; `len(nums) / 2 = 3.5`.)
+
+➕ Advanced: the <strong>Boyer–Moore voting algorithm</strong> finds a majority element using O(1) extra memory (for problems that guarantee one exists).
+
+### 10.8 What interviewers test
+
+Choosing the right data structure, using dictionaries effectively, counting occurrences, finding duplicates and most-frequent values, and writing clean loop logic.
+
+### 10.9 Assignment 1 — worked solutions
+
+<strong>Q1 — Concepts</strong>
+
+- <em>Frequency counting:</em> counting how many times each distinct value appears in a collection.
+- <em>Why a dictionary:</em> unique keys map naturally to counts; lookups/updates are fast.
+- <em>`freq.get(value, 0)`:</em> returns the existing count of `value`, or `0` if it isn't in the dictionary yet — avoiding a `KeyError`.
+- <em>`Counter`:</em> a ready-made dict subclass that counts items for you and offers `most_common()`.
+- <em>DE example:</em> counting job statuses, error codes, or file types in a log; finding duplicate IDs before a load.
+
+<strong>Q2 — Manual count</strong>
+
+```python
+statuses = ['SUCCESS', 'FAILED', 'SUCCESS', 'RUNNING', 'SUCCESS', 'FAILED', 'SUCCESS']
+
+status_count = {}
+for s in statuses:
+    status_count[s] = status_count.get(s, 0) + 1
+
+print(status_count)    # {'SUCCESS': 4, 'FAILED': 2, 'RUNNING': 1}
+```
+
+<strong>Q3 — With `Counter`</strong>
+
+```python
+from collections import Counter
+
+counts = Counter(statuses)
+print(counts)                  # Counter({'SUCCESS': 4, 'FAILED': 2, 'RUNNING': 1})
+print(counts.most_common(1))   # [('SUCCESS', 4)]
+print(counts.most_common(2))   # [('SUCCESS', 4), ('FAILED', 2)]
+```
+
+<strong>Q4 — Duplicates:</strong> prints `101` and `102` (code in §10.5). <strong>Q5 — Error code:</strong> counts `{'404': 3, '500': 2, '200': 1}`; most common `('404', 3)` — `counts.most_common(1)[0]` returns just the tuple. <strong>Bonus — Majority element:</strong> `2` (code in §10.7).
+
+### 10.10 Assignment 2 — HackerRank "Collections.Counter()" (shoe shop)
+
+Input: number of shoes `X`; their sizes; number of customers `N`; then `N` lines of `size price`. A customer buys only if that size is still in stock. Print the total earnings.
+
+```python
+from collections import Counter
+
+x = int(input())
+sizes = Counter(map(int, input().split()))
+n = int(input())
+
+earnings = 0
+for _ in range(n):
+    size, price = map(int, input().split())
+    if sizes[size] > 0:          # in stock (missing sizes return 0 with Counter)
+        earnings += price
+        sizes[size] -= 1         # one pair sold
+
+print(earnings)
+```
+
+For the sample (sizes `2 3 4 5 6 8 7 6 5 18`; customers `6 55`, `6 45`, `6 55`, `4 40`, `18 60`, `10 50`) the answer is <strong>200</strong> (size 10 is not in stock). Notice how `Counter` returning `0` for missing keys makes the stock check simple.
+
+### 10.11 Assignment 3 — LeetCode "Running Sum of 1D Array"
+
+A <strong>running total / prefix sum</strong>: each element is the sum of everything up to that index.
+
+```python
+def running_sum(nums):
+    running_total = 0
+    result = []
+    for n in nums:
+        running_total += n
+        result.append(running_total)
+    return result
+
+print(running_sum([1, 2, 3, 4]))          # [1, 3, 6, 10]
+print(running_sum([1, 1, 1, 1, 1]))       # [1, 2, 3, 4, 5]
+print(running_sum([3, 1, 2, 10, 1]))      # [3, 4, 6, 16, 17]
+```
+
+➕ Standard-library shortcut: `list(itertools.accumulate(nums))`. Prefix sums let you compute the sum of any range quickly: `sum(i..j) = prefix[j] - prefix[i-1]`. DE uses: cumulative revenue, records processed so far.
+
+:::tip[Key Takeaways]
+- Frequency counting = `dict` + `.get(key, 0) + 1`, or `Counter`.
+- `most_common(n)` → list of `(value, count)`; duplicates → count &gt; 1; majority → count &gt; n/2.
+- Running sum keeps a cumulative variable while looping.
+:::
+
+---
+
+## Day 11 — Dictionaries: Introduction
+
+> **Core question:** How do I store labelled data (configs, records) and look it up safely?
+
+A <strong>dictionary</strong> (`dict`) stores data as <strong>key–value pairs</strong>. Lists identify items by position; dictionaries identify them by <strong>meaningful labels</strong>. 💡 Rule: use a dictionary when you want to store values <em>with names</em>.
+
+```python
+job_config = {
+    'job_name': 'daily_customer_ingest',
+    'source': 's3://bucket/raw/',
+    'batch_size': 10000,
+    'active': True
+}
+print(job_config)
+```
+
+```text
+{'job_name': 'daily_customer_ingest', 'source': 's3://bucket/raw/', 'batch_size': 10000, 'active': True}
+```
+
+➕ <strong>Key facts</strong>
+
+- <strong>Keys are unique.</strong> If you repeat a key, the last value wins: `{'a': 1, 'a': 2}` → `{'a': 2}`.
+- <strong>Keys must be hashable (effectively immutable):</strong> `str`, `int`, `float`, `bool`, `tuple` of immutables are OK; a `list` or `dict` as a key raises `TypeError: unhashable type`. Values can be anything.
+- <strong>Ordering:</strong> dictionaries keep <strong>insertion order</strong> (guaranteed since Python 3.7).
+- Lookups, inserts and deletes by key are fast (average O(1)).
+- Empty dict: `{}` or `dict()`.
+
+### 11.1 Accessing values
+
+```python
+print(job_config['job_name'])    # daily_customer_ingest
+print(job_config['source'])      # s3://bucket/raw/
+```
+
+### 11.2 Adding, updating and deleting
+
+```python
+job_config = {'job_name': 'daily_customer_ingest', 'batch_size': 10000, 'active': True}
+
+job_config['region'] = 'us-east-1'     # add (new key)
+job_config['batch_size'] = 5000        # update (existing key)
+del job_config['active']               # delete
+
+print(job_config)
+# {'job_name': 'daily_customer_ingest', 'batch_size': 5000, 'region': 'us-east-1'}
+```
+
+➕ Also: `pop(key)` removes and returns the value (`pop(key, default)` avoids an error if missing); `popitem()` removes the last inserted pair; `update({...})` merges another dict in; `clear()` empties; Python 3.9+ supports merging with `|` (`{'a': 1} | {'b': 2}` → `{'a': 1, 'b': 2}`). `del d[key]` raises `KeyError` if the key doesn't exist.
+
+### 11.3 `.get()` vs direct access `[]`
+
+```python
+config = {'env': 'prod'}
+
+print(config['timeout'])          # KeyError: 'timeout'
+print(config.get('timeout'))      # None
+print(config.get('timeout', 300)) # 300
+```
+
+|  | `d[key]` | `d.get(key)` | `d.get(key, default)` |
+| --- | --- | --- | --- |
+| Key exists | value | value | value |
+| Key missing | <strong>`KeyError`</strong> | `None` | `default` |
+
+:::note
+✅ <strong>Clarifications (important nuances)</strong>
+:::
+
+- The default applies only when the key is <strong>absent</strong>. If the key exists with the value `None`, `get()` returns that `None`: `{'a': None}.get('a', 'x')` → `None`.
+- `.get()` is ideal for <strong>optional</strong> keys. For <strong>required</strong> settings (e.g. `source_path`), silently substituting a default can hide a real problem — it is often better to let a `KeyError` happen (or validate explicitly and raise a clear error).
+- `key in my_dict` checks <strong>keys</strong> only (not values).
+
+### 11.4 `keys()`, `values()`, `items()`
+
+```python
+config = {'env': 'prod', 'region': 'us-east-1', 'batch_size': 10000}
+
+print(config.keys())     # dict_keys(['env', 'region', 'batch_size'])
+print(config.values())   # dict_values(['prod', 'us-east-1', 10000])
+print(config.items())    # dict_items([('env', 'prod'), ('region', 'us-east-1'), ('batch_size', 10000)])
+```
+
+| Method | Returns |
+| --- | --- |
+| `keys()` | all keys |
+| `values()` | all values |
+| `items()` | all `(key, value)` pairs |
+| `get()` | a value, safely |
+
+:::note
+✅ <strong>Clarification:</strong> these return <strong>view objects</strong> (`dict_keys`, `dict_values`, `dict_items`), not lists. A view is <em>live</em> — it reflects later changes to the dictionary. Wrap in `list(...)` if you need a real list.
+:::
+
+### 11.5 Looping through a dictionary
+
+```python
+job_config = {'job_name': 'daily_customer_ingest', 'batch_size': 10000, 'region': 'us-east-1'}
+
+for key, value in job_config.items():
+    print(f'{key} = {value}')
+```
+
+```text
+job_name = daily_customer_ingest
+batch_size = 10000
+region = us-east-1
+```
+
+- `for key in d:` loops over <strong>keys</strong> only; `.values()` loops over values; `.items()` gives both (the most common).
+- ⚠️ Don't add/remove keys while looping over the same dictionary — Python raises `RuntimeError: dictionary changed size during iteration`. Build a <strong>new</strong> dictionary instead.
+
+### 11.6 Data Engineering examples
+
+```python
+customer = {'customer_id': 101, 'name': 'Alice', 'country': 'US', 'purchase_amount': 250.75}
+
+print(customer['customer_id'])                       # 101
+print(customer['name'])                              # Alice
+print(customer.get('email', 'email_not_available'))  # email_not_available
+```
+
+A dictionary can represent a <strong>single row/record</strong>, a <strong>job configuration</strong>, an <strong>API response</strong> or <strong>metadata</strong>.
+
+### 11.7 Assignment worked solutions
+
+<strong>Q1 — Concepts (model points)</strong> A dictionary stores key–value pairs. A key is a unique label that points to a value. Choose a dictionary over a list when data has meaningful names or you look things up by a label (config, records). `d[key]` raises `KeyError` if the key is missing; `d.get(key)` returns `None` or a default. `keys()`, `values()`, `items()` return live view objects of keys, values, and `(key, value)` pairs.
+
+<strong>Q2 — Employee</strong>
+
+```python
+employee = {'employee_id': 101, 'name': 'Alice', 'country': 'US', 'salary': 95000}
+
+print(employee['name'])                          # Alice
+employee['department'] = 'Data Engineering'
+employee['salary'] = 105000
+print(employee.get('email', 'Not Available'))    # Not Available
+
+for key, value in employee.items():
+    print(f'{key} = {value}')
+```
+
+```text
+employee_id = 101
+name = Alice
+country = US
+salary = 105000
+department = Data Engineering
+```
+
+<strong>Q3 — Config lookup</strong>
+
+```python
+config = {
+    'source': 's3://raw/customers/',
+    'target': 's3://processed/customers/',
+    'batch_size': 10000
+}
+
+def get_config_value(config, key, default='Not Available'):
+    return config.get(key, default)
+
+print(get_config_value(config, 'source'))        # s3://raw/customers/
+print(get_config_value(config, 'batch_size'))    # 10000
+print(get_config_value(config, 'region'))        # Not Available
+```
+
+<em>Why `.get()` helps (model points):</em> missing keys are common in real systems; `.get()` lets the pipeline use a sensible default or handle the gap deliberately instead of crashing with `KeyError`. (Use it for optional values; validate required ones explicitly.)
+
+<strong>Bonus — Customer formatter</strong>
+
+```python
+customer = {'customer_id': 501, 'name': 'Priya', 'country': 'IN', 'purchase_amount': 325.75}
+
+print(f"Customer {customer['customer_id']}: {customer['name']} from "
+      f"{customer['country']} purchased {customer['purchase_amount']}")
+# Customer 501: Priya from IN purchased 325.75
+
+print(customer.get('email', 'email_not_available'))   # email_not_available
+```
+
+(Inside an f-string delimited by double quotes, use single quotes for dictionary keys.)
+
+:::tip[Key Takeaways]
+- Dict = unique, hashable keys → values; insertion-ordered; fast lookup.
+- Add/update by assignment, delete with `del`/`pop`.
+- `[]` raises `KeyError`; `.get()` is safe for optional keys.
+- `keys()/values()/items()` return live views; loop with `.items()`.
+:::
+
+---
+
+## Day 12 — Dictionary Operations
+
+> **Core question:** How do I clean, convert, transform and count with dictionaries?
+
+Practical dictionary patterns used constantly in Data Engineering and interviews: looping, building dictionaries from lists, cleaning missing values, transforming values and counting.
+
+### 12.1 Looping with `.items()`
+
+```python
+employee = {'id': 101, 'name': 'Alice', 'country': 'US', 'role': 'Data Engineer'}
+
+for key, value in employee.items():
+    print(f'{key}: {value}')
+```
+
+```text
+id: 101
+name: Alice
+country: US
+role: Data Engineer
+```
+
+<strong>Use `.items()` instead of `.keys()`</strong> when you need the value as well as the key (with `.keys()` you would have to look each value up again).
+
+### 12.2 Two lists → one dictionary: `dict(zip())`
+
+```python
+columns = ['id', 'name', 'salary', 'region']
+values = [1001, 'Priya', 95000.0, 'IN']
+
+record = dict(zip(columns, values))
+print(record)    # {'id': 1001, 'name': 'Priya', 'salary': 95000.0, 'region': 'IN'}
+```
+
+- `zip(a, b)` pairs items position-by-position; `dict()` turns the pairs into key→value.
+- ➕ `zip` <strong>stops at the shortest</strong> input: `dict(zip(['a','b','c'], [1, 2]))` → `{'a': 1, 'b': 2}` (silently dropping `'c'`). In Python 3.10+, `zip(..., strict=True)` raises `ValueError` if the lengths differ — useful for catching bad rows.
+- DE use: column names + row values → a <strong>record</strong>. Many rows: `[dict(zip(cols, row)) for row in rows]` gives a list of records (the idea behind `csv.DictReader`).
+
+### 12.3 Removing missing values (`None`)
+
+```python
+raw = {'name': 'Alice', 'dept': None, 'role': 'DE', 'salary': None}
+
+clean = {}
+for key, value in raw.items():
+    if value is not None:
+        clean[key] = value
+
+print(clean)     # {'name': 'Alice', 'role': 'DE'}
+```
+
+➕ Same thing as a <strong>dictionary comprehension</strong>:
+
+```python
+clean = {k: v for k, v in raw.items() if v is not None}
+```
+
+#### `if value is not None` vs `if value`
+
+- `value is not None` removes <strong>only</strong> `None` (the missing marker).
+- `if value` removes everything <strong>falsy</strong>: `None`, `0`, `0.0`, `False`, `''`, `[]`, `{}`, `set()`.
+- ⚠️ So `if value` can wrongly drop valid data such as a quantity of `0`, a flag of `False`, or an intentionally empty string:
+
+```python
+{k: v for k, v in {'a': 0, 'b': '', 'c': False, 'd': 1}.items() if v}   # {'d': 1}  ← lost a, b, c!
+```
+
+(Use `is not None` — the correct, identity-based check from Day 3.)
+
+### 12.4 Transforming values into a new dictionary
+
+```python
+prices = {'basic': 100, 'standard': 200, 'premium': 300}
+
+prices_with_tax = {}
+for plan, price in prices.items():
+    prices_with_tax[plan] = price * 1.18
+
+print(prices_with_tax)    # {'basic': 118.0, 'standard': 236.0, 'premium': 354.0}
+
+# comprehension version
+prices_with_tax = {plan: price * 1.18 for plan, price in prices.items()}
+```
+
+➕ Floating-point arithmetic can show tiny errors (e.g. `0.1 * 3` → `0.30000000000000004`); for exact currency use `decimal.Decimal` or `round()` for display. Building a <strong>new</strong> dictionary is also safer than editing one while looping over it.
+
+### 12.5 Frequency counting with a dictionary
+
+```python
+tools = ['aws', 'glue', 'aws', 'spark', 'glue', 'aws']
+
+counts = {}
+for tool in tools:
+    counts[tool] = counts.get(tool, 0) + 1
+
+print(counts)     # {'aws': 3, 'glue': 2, 'spark': 1}
+```
+
+Same pattern counts words, error codes, duplicate IDs, event types, file extensions.
+
+### 12.6 Assignment worked solutions
+
+<strong>Q1 — Concepts (model points)</strong>
+
+- `keys()` → the keys; `values()` → the values; `items()` → `(key, value)` pairs.
+- `.items()` instead of `.keys()` when both key and value are needed.
+- `dict(zip(columns, values))` turns separate column-name and value lists (CSV rows, DB rows, API data) into a structured record.
+- `if value is not None` removes only `None`; `if value` also treats `0`, `False`, `''` (and empty collections) as missing.
+
+<strong>Q2 — Parts A–D</strong>
+
+```python
+# A — remove None values
+job_info = {'job': 'ingest', 'owner': None, 'team': 'DE', 'priority': None}
+clean_job = {}
+for k, v in job_info.items():
+    if v is not None:
+        clean_job[k] = v
+print(clean_job)       # {'job': 'ingest', 'team': 'DE'}
+
+# B — two lists to dict
+cols = ['id', 'name', 'email']
+vals = [1001, 'Priya', 'priya@co.com']
+person = dict(zip(cols, vals))
+print(person)          # {'id': 1001, 'name': 'Priya', 'email': 'priya@co.com'}
+
+# C — loop
+for k, v in person.items():
+    print(f'{k} = {v}')
+# id = 1001
+# name = Priya
+# email = priya@co.com
+
+# D — frequency count
+tools = ['aws', 'glue', 'aws', 'spark', 'glue', 'aws']
+counts = {}
+for t in tools:
+    counts[t] = counts.get(t, 0) + 1
+print(counts)          # {'aws': 3, 'glue': 2, 'spark': 1}
+```
+
+<strong>Q3 — Schema dictionary</strong>
+
+```python
+def build_schema(cols, types):
+    return dict(zip(cols, types))
+
+print(build_schema(['id', 'name', 'amount', 'status'],
+                   ['int', 'str', 'float', 'str']))
+# {'id': 'int', 'name': 'str', 'amount': 'float', 'status': 'str'}
+```
+
+<em>Why dictionaries for schema/config/metadata:</em> they label every item (column → type), allow instant lookup by name, are easy to extend and loop over, and map directly to JSON — so schemas and configuration can be passed around, validated and stored easily.
+
+<strong>Bonus — Clean job configuration</strong>
+
+```python
+config = {'env': 'prod', 'region': 'us-east-1', 'database': None, 'table': 'customers'}
+
+clean_config = {}
+for k, v in config.items():
+    if v is not None:
+        clean_config[k] = v
+
+print(clean_config)    # {'env': 'prod', 'region': 'us-east-1', 'table': 'customers'}
+```
+
+<em>Why clean before loading:</em> missing values can cause type errors, failed inserts, wrong aggregations and silent data-quality problems downstream.
+
+:::tip[Key Takeaways]
+- `.items()` for key+value loops; `dict(zip(keys, values))` builds records and schemas.
+- Remove missing values with `is not None` (not plain truthiness).
+- Build a new dictionary to transform or clean; `counts.get(k, 0) + 1` counts frequencies.
+:::
+
+---
+
+## Day 13 — Nested Dictionaries
+
+> **Core question:** How do I handle JSON / API / AWS responses with several levels?
+
+A <strong>nested dictionary</strong> is a dictionary inside another dictionary (and often lists inside dictionaries too). They represent multi-level structured data: JSON, API responses, boto3 (AWS SDK) responses, Glue job metadata and configuration files. 💡 Rule: <em>data inside data</em> → nested structures.
+
+:::note
+✅ <strong>Clarification:</strong> the Day 13 lesson says Day 12 covered "dictionary comprehension". Day 12's lesson actually used loops; comprehensions are introduced in these notes (§12.3–12.4 and §9.4) so you have them for reference.
+:::
+
+### 13.1 Structure and access
+
+```python
+pipeline = {
+    'name': 'daily_customer_load',
+    'steps': {
+        'extract':   {'source': 's3', 'format': 'csv'},
+        'transform': {'engine': 'python', 'filter': 'active'},
+        'load':      {'target': 'redshift', 'mode': 'append'}
+    },
+    'owners': ['alice', 'bob']
+}
+
+print(pipeline['name'])                          # daily_customer_load
+print(pipeline['steps']['extract']['source'])    # s3
+print(pipeline['owners'][0])                     # alice
+```
+
+Read access like a path — one key (or list index) per level, outer → inner: `pipeline → steps → extract → source`.
+
+### 13.2 Traversing with nested loops
+
+```python
+for step_name, step_config in pipeline['steps'].items():
+    print(f'Step: {step_name}')
+    for setting, value in step_config.items():
+        print(f'  {setting} = {value}')
+```
+
+```text
+Step: extract
+  source = s3
+  format = csv
+Step: transform
+  engine = python
+  filter = active
+Step: load
+  target = redshift
+  mode = append
+```
+
+### 13.3 Checking if a key exists
+
+```python
+config = {'env': 'prod', 'region': 'us-east-1'}
+
+if 'region' in config:
+    print('Region found')            # Region found
+if 'timeout' not in config:
+    print('Timeout not found')       # Timeout not found
+```
+
+### 13.4 Safe nested access with `.get()`
+
+Direct access fails if any level is missing:
+
+```python
+print(pipeline['steps']['validate']['source'])   # KeyError: 'validate'
+```
+
+Chained `.get()` with `{}` defaults:
+
+```python
+source = (
+    pipeline
+    .get('steps', {})
+    .get('validate', {})
+    .get('source', 'not_available')
+)
+print(source)        # not_available
+```
+
+Each `.get(key, {})` returns an empty dict when the key is missing, so the next `.get()` still works; only the last call supplies the final default.
+
+:::note
+✅ <strong>Clarification — limits of chained `.get()`:</strong> the `{}` default is used only when the key is <strong>absent</strong>. If the key exists but holds `None` (very common in JSON `null`), `.get()` returns `None`, and the next `.get()` crashes:
+:::
+
+```python
+{'steps': None}.get('steps', {}).get('x')
+# AttributeError: 'NoneType' object has no attribute 'get'
+```
+
+A more robust reusable helper ➕:
+
+```python
+def deep_get(data, *keys, default=None):
+    for key in keys:
+        if isinstance(data, dict) and key in data:
+            data = data[key]
+        else:
+            return default
+    return data
+
+deep_get(pipeline, 'steps', 'validate', 'source', default='not_available')   # 'not_available'
+```
+
+Another option is `try: ... except (KeyError, TypeError): ...`.
+
+### 13.5 JSON ↔ Python mapping ➕
+
+| JSON | Python |
+| --- | --- |
+| object `{}` | `dict` |
+| array `[]` | `list` |
+| string | `str` |
+| number | `int` / `float` |
+| `true` / `false` | `True` / `False` |
+| `null` | `None` |
+
+```python
+import json
+
+data = json.loads('{"a": 1, "b": [true, null, 1.5], "c": {"d": "x"}}')
+# {'a': 1, 'b': [True, None, 1.5], 'c': {'d': 'x'}}
+
+text = json.dumps(data)      # dict → JSON string
+```
+
+`loads`/`dumps` work with strings; `load`/`dump` work with files. JSON keys are always strings (`json.dumps({1: 'a'})` → `'{"1": "a"}'`) and tuples become arrays.
+
+### 13.6 Data Engineering examples
+
+<strong>Customer JSON record</strong>
+
+```python
+customer = {
+    'customer_id': 101,
+    'name': 'Alice',
+    'address': {'city': 'Atlanta', 'state': 'GA', 'country': 'US'},
+    'orders': [
+        {'order_id': 9001, 'amount': 250.75},
+        {'order_id': 9002, 'amount': 125.50}
+    ]
+}
+
+print(customer['address']['city'])          # Atlanta
+print(customer['orders'][0]['order_id'])    # 9001
+print(customer['orders'][1]['amount'])      # 125.5
+```
+
+<strong>Glue job metadata (lesson example)</strong>
+
+```python
+glue_job = {
+    'JobName': 'customer_ingest_job',
+    'JobRun': {'Status': 'SUCCEEDED', 'StartedOn': '2026-06-01', 'ExecutionTime': 320},
+    'Arguments': {'--source_path': 's3://raw/customers/', '--target_path': 's3://processed/customers/'}
+}
+print(glue_job['JobRun']['Status'])           # SUCCEEDED
+print(glue_job['Arguments']['--source_path']) # s3://raw/customers/
+```
+
+:::note
+✅ <strong>Clarification — real boto3 shape:</strong> the lesson's dictionary is an <strong>illustrative simplification</strong>. In a real `glue.get_job_run(JobName=..., RunId=...)` response, the data sits inside a `'JobRun'` dictionary (including `'JobName'`), the status field is called <strong>`JobRunState`</strong> (values such as `STARTING`, `RUNNING`, `SUCCEEDED`, `FAILED`, `TIMEOUT`…), `StartedOn` is a Python `datetime` (not a string), `ExecutionTime` is in <strong>seconds</strong>, and the response also contains `'ResponseMetadata'`. Job `Arguments` keys do begin with `--`, as shown. The nested-dict access skill is exactly the same:
+:::
+
+```python
+state = response['JobRun']['JobRunState']
+```
+
+### 13.7 Assignment worked solutions
+
+<strong>Q1 — Concepts (model points)</strong> A nested dictionary holds dictionaries (and lists) as values. JSON maps directly onto dicts/lists, so API and AWS responses are naturally nested. Access deep values one key at a time (`d['a']['b']['c']`). A `KeyError` occurs if any key along the path is missing. Chained `.get(key, {})` avoids the error by supplying a safe default at each level (with the `None` caveat above).
+
+<strong>Q2 — Reading nested values</strong>
+
+```python
+job_data = {
+    'glue_job': {
+        'name': 'customer_ingest',
+        'region': 'us-east-1',
+        'stats': {'rows_read': 500000, 'rows_written': 498750, 'duration_sec': 147}
+    }
+}
+
+job = job_data['glue_job']
+print(job['name'])                                          # customer_ingest
+print(job['region'])                                        # us-east-1
+
+rows_rejected = job['stats']['rows_read'] - job['stats']['rows_written']
+print(rows_rejected)                                        # 1250
+
+print(round(job['stats']['duration_sec'] / 60, 1))          # 2.5  (147 / 60 = 2.45)
+```
+
+➕ `round(2.45, 1)` gives `2.5` here, but be aware Python's `round()` works on the stored binary value and uses "round half to even" for exact ties (`round(2.5)` → `2`, `round(3.5)` → `4`).
+
+<strong>Q3 — Customer API response</strong>
+
+```python
+print(customer['name'])                                     # Alice
+print(customer['address']['city'])                          # Atlanta
+print(customer['orders'][0]['order_id'])                    # 9001
+
+total = sum(order['amount'] for order in customer['orders'])
+print(total)                                                # 376.25
+```
+
+<em>Why APIs return nested data:</em> one entity (customer) has related sub-entities (address, orders) of varying size; nesting keeps related data together in one response without repeating fields. Data Engineers must navigate it and often <strong>flatten</strong> it into tables.
+
+<strong>Q4 — Safe access</strong>
+
+```python
+pipeline = {'steps': {'extract': {'source': 's3'}}}
+
+print(pipeline.get('steps', {}).get('extract', {}).get('source', 'not_available'))    # s3
+print(pipeline.get('steps', {}).get('validate', {}).get('source', 'not_available'))   # not_available
+```
+
+Safer because a missing field no longer crashes the whole pipeline; you decide the fallback or handle the gap explicitly.
+
+<strong>Bonus — Traverse a pipeline</strong>
+
+```python
+pipeline = {
+    'extract':   {'source': 's3', 'format': 'csv'},
+    'transform': {'engine': 'python', 'filter': 'active'},
+    'load':      {'target': 'redshift', 'mode': 'append'}
+}
+
+for step, settings in pipeline.items():
+    print(step)
+    for key, value in settings.items():
+        print(f'  {key} = {value}')
+    print()
+```
+
+```text
+extract
+  source = s3
+  format = csv
+
+transform
+  engine = python
+  filter = active
+
+load
+  target = redshift
+  mode = append
+```
+
+➕ <strong>Copying nested data:</strong> `dict.copy()` is shallow — inner dicts/lists are still shared. Use `copy.deepcopy(d)` for an independent copy.
+
+:::tip[Key Takeaways]
+- Nested dict = dict (and lists) inside dict; read like a path.
+- JSON ↔ dict/list/str/number/bool/None.
+- Direct access raises `KeyError`; chained `.get(key, {})` is safer, but beware `None` values — use a helper or `try/except` for robustness.
+- Nested loops traverse config-style structures.
+:::
+
+---
+
+## Appendix — How to Use HackerRank and LeetCode
+
+Your code can be logically right and still fail on these platforms if you ignore how they handle input and output.
+
+### A. HackerRank
+
+HackerRank gives <strong>input on standard input</strong> and checks your <strong>printed output</strong> against the expected output <strong>character by character</strong>.
+
+<strong>Reading input — common patterns</strong>
+
+```python
+n = int(input())                          # one integer on a line
+arr = list(map(int, input().split()))     # "2 3 6 6 5" → [2, 3, 6, 6, 5]
+a, b = input().split()                    # two values on one line (as strings)
+for _ in range(n):                        # n lines of input
+    line = input()
+```
+
+➕ `map()` returns an iterator in Python 3 — wrap it in `list()` if you need to reuse it or index it.
+
+<strong>Rules</strong>
+
+1. <strong>Print only the expected answer</strong> — `print(result)`, not `print("The runner-up score is:", result)`.
+2. <strong>No hard-coded sample values</strong> in the submitted code (`scores = [2, 3, 6, 6, 5]`) — read them with `input()`. Use hard-coded lists only while testing locally.
+3. <strong>Read the problem carefully:</strong> what each input line contains, how many lines, and the exact output format (spaces, separators, order, one value per line or all on one line).
+4. No extra text, blank lines or debugging prints; ➕ `print(*my_list)` prints items space-separated without brackets.
+5. Process: read statement → study sample input/output → write logic → print only the answer → <strong>Run Code</strong> on the sample → <strong>Submit Code</strong> for the hidden tests.
+
+### B. LeetCode
+
+| Online editor / HackerRank | LeetCode |
+| --- | --- |
+| You create your own inputs, or read with `input()` | Inputs are passed to the function <strong>as parameters</strong> |
+| You use `print()` | You <strong>`return`</strong> the answer |
+| You control all test cases | Hidden test cases check your solution |
+
+<strong>Steps</strong>
+
+1. Select <strong>Python3</strong> in the language dropdown first.
+2. Write your logic <strong>inside the provided function</strong> — keep the `class Solution:` / `def ...(self, ...)` structure.
+
+```python
+class Solution:
+    def twoSum(self, nums, target):
+        # your logic here
+        return result
+```
+
+1. <strong>No `input()`</strong>, and normally <strong>no `print()`</strong> for the answer — use `return`.
+2. <strong>Run</strong> (sample tests) → fix errors → <strong>Submit</strong> (hidden tests).
+
+:::note
+✅ <strong>Clarification:</strong> the rule "return, don't print" has an exception — some problems (e.g. <strong>Move Zeroes</strong>) say <em>"Do not return anything, modify `nums` in-place instead."</em> There the judge inspects the modified list, and the method returns `None`. Also note LeetCode method names use camelCase (`moveZeroes`, `missingNumber`, `runningSum`), whereas the assignments use snake_case (`move_zeroes`) for practice in VS Code.
+:::
+
+<strong>Debugging:</strong> read the error and its line number; check spelling, indentation, and that you return the right value/type; compare against the examples and constraints.
+
+---
+
+## Final Summary of Part 2
+
+### A. What we learned, day by day
+
+<strong>Day 8 — Lists.</strong> Ordered, mutable collections allowing duplicates. Indexing from 0 (negative from the end), slicing `[start:stop:step]` (stop excluded; `[::-1]` reverses). Modify by assignment. Methods: `append` (one item), `extend` (each item of an iterable), `insert`, `remove` (by value, first match), `pop` (by position, returns the item), `sort` (in place, returns `None`) vs `sorted` (new list), `reverse`. Use `len`, `in`, loops. Aliasing (`b = a`) shares one list; `copy()` makes a shallow copy. Practised: HackerRank Lists, Runner-Up Score (remove duplicates!), LeetCode Move Zeroes (two-pointer, in place), Find Largest (no built-ins).
+
+<strong>Day 9 — List comprehensions.</strong> `[expression for item in iterable if condition]` builds new lists from loops in one readable line; trailing `if` filters; `x if cond else y` at the front transforms; multiple `for` clauses mimic nested loops; set/dict/generator comprehensions exist; readability beats brevity. Practised: even/odd/squares/cubes, string transforms, file filtering, HackerRank List Comprehensions and Nested Lists, LeetCode Missing Number (`n(n+1)//2 − sum`).
+
+<strong>Day 10 — Frequency counting.</strong> Count with `d[k] = d.get(k, 0) + 1` or `Counter`. `most_common(n)` returns `(value, count)` tuples; duplicates are counts &gt; 1; a majority element has a count &gt; n/2. `Counter` is a `dict` subclass returning `0` for missing keys. Practised: job-status counts, duplicate IDs, error codes, HackerRank shoe shop (`Counter` as inventory), LeetCode Running Sum (prefix sums).
+
+<strong>Day 11 — Dictionaries.</strong> Unique, hashable keys → values; insertion-ordered; fast lookup. Access `d[k]`; add/update `d[k] = v`; delete `del d[k]`/`pop`. `[]` raises `KeyError`; `.get(k, default)` is safe for optional keys. `keys()/values()/items()` give live views; loop with `.items()`.
+
+<strong>Day 12 — Dictionary operations.</strong> `dict(zip(cols, vals))` builds records/schemas; clean with `is not None` (not truthiness); transform values into a new dict; count frequencies; comprehensions as shortcuts.
+
+<strong>Day 13 — Nested dictionaries.</strong> Dicts/lists inside dicts model JSON, API, boto3 and Glue responses. Access with chained keys; traverse with nested loops; check keys with `in`; use chained `.get(k, {})` (mind `None` values) or a helper for safety; JSON ↔ Python mapping via the `json` module; `deepcopy` for independent copies.
+
+<strong>Appendix — Coding platforms.</strong> HackerRank: read with `input()`, print exactly the expected output, nothing extra. LeetCode: select Python3, write inside the given function, use parameters and `return` (or modify in place when told), no `input()`.
+
+### B. Master cheat sheet
+
+| Task | Code |
+| --- | --- |
+| First / last item | `lst[0]`, `lst[-1]` |
+| Slice | `lst[1:3]`, `lst[::-1]` |
+| Add one / many / at position | `lst.append(x)` / `lst.extend(it)` / `lst.insert(i, x)` |
+| Remove by value / position | `lst.remove(x)` / `lst.pop(i)` |
+| Sort | `lst.sort()` (in place) / `sorted(lst)` (new) |
+| Membership | `x in lst`, `k in d` |
+| Filter list | `[x for x in lst if cond]` |
+| Transform list | `[f(x) for x in lst]` |
+| Count items | `Counter(lst)`; `d[k] = d.get(k, 0) + 1` |
+| Top-n frequent | `Counter(lst).most_common(n)` |
+| Duplicates | `[k for k, v in counts.items() if v > 1]` |
+| Dict access | `d[k]` (error if missing) / `d.get(k, default)` |
+| Add/update/delete | `d[k] = v` / `d[k] = v` / `del d[k]` |
+| Loop dict | `for k, v in d.items():` |
+| Lists → dict | `dict(zip(keys, values))` |
+| Clean `None`s | `{k: v for k, v in d.items() if v is not None}` |
+| Nested access | `d['a']['b']` or `d.get('a', {}).get('b', default)` |
+| Running total | `total += n; out.append(total)` |
+| Missing number | `n*(n+1)//2 - sum(nums)` with `n = len(nums)` |
+
+### C. Key Data Engineering patterns from Part 2
+
+1. Process a list of files/tables with `for` loops; track processed files (list/set).
+2. Filter and standardise names/columns with list comprehensions.
+3. Count job statuses, error codes and duplicates with `Counter`.
+4. Represent a record, schema or configuration as a dictionary.
+5. Build records from column names + values: `dict(zip(...))`.
+6. Clean incomplete records by removing `None` values.
+7. Read nested JSON/API/AWS responses safely and traverse config-driven pipelines.
+8. Detect missing files/IDs (sum formula) and compute cumulative metrics (running sum).
+
+### D. Common errors and pitfalls
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| `IndexError: list index out of range` | Index beyond list length (or `pop()` on empty list) | Check `len()`; guard empty lists |
+| `ValueError: list.remove(x): x not in list` | Removing a value that's absent | Check `x in lst` first |
+| `lst = lst.sort()` gives `None` | `sort()` returns `None` | Use `lst.sort()` alone, or `sorted(lst)` |
+| `append` vs `extend` confusion | `append` adds one object (nested list) | Use `extend` for many items |
+| Changing one list changes another | Aliasing (`b = a`) | `a.copy()` / `list(a)` / `deepcopy` |
+| Wrong runner-up score | Duplicates of the max | `sorted(set(scores))[-2]` |
+| `KeyError` | Missing dictionary key | `.get()`, `in`, or validate required keys |
+| Chained `.get()` → `AttributeError` | Intermediate value is `None` / not a dict | `deep_get` helper or `try/except` |
+| `RuntimeError: dictionary changed size during iteration` | Adding/removing keys while looping | Loop over a copy or build a new dict |
+| `if value` drops valid `0` / `False` / `''` | Truthiness ≠ missing | Use `is not None` |
+| `zip` silently drops data | Lists of different length | Check lengths or `strict=True` (3.10+) |
+| HackerRank wrong answer | Extra text / wrong format | Print only the expected output |
+| LeetCode rejected | `print()`/`input()`, wrong language | Select Python3, `return` the result |
+
+### E. Self-check list
+
+<DoDChecklist id="py-p2-chk-0" items={["Index and slice a list (including negative indexes and <code>[::-1]</code>)","Explain <code>append</code> vs <code>extend</code>, <code>remove</code> vs <code>pop</code>, <code>sort</code> vs <code>sorted</code>","Write a list comprehension with a filter and with a transformation","Count frequencies manually and with <code>Counter</code>; use <code>most_common</code>","Find duplicates and a majority element","Create, read, update, delete dictionary entries; use <code>.get()</code> correctly","Loop with <code>.items()</code>; build a dict with <code>dict(zip())</code>","Remove <code>None</code> values using <code>is not None</code>","Read and safely traverse a nested dictionary / JSON structure","Submit a solution correctly on HackerRank and LeetCode"]} />
+
+### F. Summary of corrections / clarifications made to the source material
+
+| Source statement | Refinement |
+| --- | --- |
+| `extend()` adds items "from another list" | It accepts any iterable (a string adds each character) |
+| Day 13 lesson: Day 12 taught "dictionary comprehension" | Day 12 used loops only; comprehensions are covered here as enrichment |
+| `keys()`/`values()`/`items()` "return" keys/values/pairs | They return live <strong>view objects</strong>, not lists |
+| `.get(key, default)` presented as always safer | Default applies only when the key is absent; stored `None` is returned; required config should be validated, not silently defaulted |
+| Chained `.get(..., {})` is "safe" | Fails with `AttributeError` if an intermediate value is `None`/not a dict |
+| Glue metadata example (`Status`, top-level `JobName`, string date) | Illustrative only; real boto3 `get_job_run` uses `JobRun` → `JobRunState`, `datetime` objects, plus `ResponseMetadata` |
+| Missing Number hint: "`n * (n + 1) // 2`" | `n` is `len(nums)`, the top of the range `0…n` |
+| Move Zeroes / LeetCode "return the answer" | In-place problems return `None`; the judge checks the modified list |
+| Runner-up score via sorting | Must remove duplicates first (`sorted(set(...))[-2]`) |
+| "Filenames without extensions" via `split('.')[0]` (common approach) | Breaks on multi-dot names; use `rsplit('.', 1)[0]` or `Path.stem` |
+| Sorting ascending <em>and</em> descending from one list | `sort()` mutates the list and returns `None`; use `sorted()` for both |
+| "`Counter` automatically counts" | It is a `dict` subclass; missing keys return `0`; equal counts keep first-seen order |
+| List comprehensions "fewer lines" | Shorter ≠ better; use loops for complex logic |
+| `round(147/60, 1)` | Works (2.5) but `round()` uses binary floats and half-to-even rules — be careful in financial code |
+
+<em>End of Part 2 — next up: Part 3. Keep going, one day at a time. 🚀</em>

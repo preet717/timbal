@@ -1,0 +1,104 @@
+---
+title: "Week 3 — Dimensional Data Modeling & Warehousing"
+description: "Design Kimball star schemas, define unambiguous fact grains, implement SCD Type 2, and master columnar MPP internals."
+sidebar:
+  order: 3
+  label: "W3: Dimensional Data Modeling"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Normalized 3NF OLTP schemas are optimized for single-row writes, not analytics. Querying them for business KPIs requires 12-way joins, produces double-counted revenue when grains mix, and loses historical context whenever a customer changes tier or address.
+
+## Under the Hood
+
+- <strong>Star vs. Snowflake Schema:</strong> Star schemas keep dimension tables denormalized (1 hop from Fact → Dim), maximizing BI readability and join speed in MPP warehouses. Snowflake normalizes dimensions into sub-tables, saving minor storage at the cost of extra joins.
+- <strong>Fact Grain &amp; 3 Fact Types:</strong> Grain declares what <em>one row</em> represents (e.g., "one line item per order"). Never mix grains. (1) <strong>Transaction Fact</strong>: one row per discrete event (order line). (2) <strong>Periodic Snapshot</strong>: regular interval state (daily account balance). (3) <strong>Accumulating Snapshot</strong>: evolving workflow with milestone dates (order_placed → packed → shipped → delivered).
+- <strong>Slowly Changing Dimensions (SCD 1–6):</strong> Type 1 overwrites (no history). <strong>Type 2</strong> inserts a new row with surrogate key, `valid_from`, `valid_to`, and `is_current` (full history). Type 3 adds a `prev_value` column. Type 4 uses a mini-dimension history table. Type 6 combines 1+2+3.
+- <strong>Conformed Dimensions &amp; Late-Arriving Data:</strong> Shared dimensions (`dim_date`, `dim_customer`) ensure consistent drill-across KPIs. For late-arriving dimensions, insert an inferred placeholder member so the fact load never drops rows, then backfill attributes when the dimension arrives.
+- <strong>Columnar Storage &amp; MPP:</strong> Analytical warehouses (Snowflake, Redshift, BigQuery) store each column contiguously, reading only queried columns, compressing heavily via RLE/dictionary encoding, and distributing execution across Massively Parallel Processing (MPP) nodes.
+
+![Kimball E-Commerce Star Schema with surrogate keys, SCD Type 2 customer dimension, and conformed date dimension.](/diagrams/week-03.svg)
+
+*Kimball E-Commerce Star Schema with surrogate keys, SCD Type 2 customer dimension, and conformed date dimension.*
+
+## Production Reference Code
+
+```sql title="sql/scd_type2_merge.sql"
+-- Idempotent SCD Type 2 Upsert Pattern (Warehouse SQL)
+-- Step 1: Close out active dimension rows whose tracked attributes changed
+UPDATE dim_customer d
+SET valid_to   = s.updated_at,
+    is_current = FALSE
+FROM stg_customer s
+WHERE d.customer_id = s.customer_id
+  AND d.is_current = TRUE
+  AND (
+      d.tier        IS DISTINCT FROM s.tier OR
+      d.city        IS DISTINCT FROM s.city OR
+      d.segment     IS DISTINCT FROM s.segment
+  );
+
+-- Step 2: Insert brand-new customers + new versions of changed customers
+INSERT INTO dim_customer (
+    customer_sk, customer_id, full_name, tier, city, segment,
+    valid_from, valid_to, is_current
+)
+SELECT
+    MD5(s.customer_id || '|' || s.updated_at::TEXT) AS customer_sk,
+    s.customer_id,
+    s.full_name,
+    s.tier,
+    s.city,
+    s.segment,
+    s.updated_at                                    AS valid_from,
+    TIMESTAMP '9999-12-31 23:59:59'                 AS valid_to,
+    TRUE                                            AS is_current
+FROM stg_customer s
+LEFT JOIN dim_customer d
+  ON d.customer_id = s.customer_id AND d.is_current = TRUE
+WHERE d.customer_id IS NULL;
+```
+
+## Common Pitfalls
+
+- **Double Counting:** Never store order-level shipping_fee on an order-line-item fact table unless allocated down to the line grain—otherwise SUM(shipping_fee) multiplies by line count.
+- **Natural Keys:** Never use source-system natural keys as Fact FKs when tracking SCD2 history. Always join via surrogate keys (customer_sk) so historical facts point to the exact version active at order time.
+- **Semi-Additive Facts:** Account balances or inventory counts in Periodic Snapshot facts can be summed across products/stores, NOT across time—use AVG or LAST_VALUE over time.
+- **NULL Comparisons:** Use IS DISTINCT FROM (not !=) when detecting SCD2 attribute changes so NULL → value transitions are properly caught.
+
+## Interview Q&A
+
+<details>
+<summary><strong>How do you choose between Transaction, Periodic Snapshot, and Accumulating Snapshot fact tables?</strong></summary>
+
+Use <strong>Transaction</strong> for discrete events (clicks, payments); <strong>Periodic Snapshot</strong> for regular point-in-time metrics (daily inventory, monthly MRR); and <strong>Accumulating Snapshot</strong> for processes with a fixed lifecycle and multiple milestone timestamps (loan application → underwritten → funded) where rows get updated as milestones complete.
+</details>
+
+<details>
+<summary><strong>How do you handle a late-arriving fact when using SCD Type 2 dimensions?</strong></summary>
+
+Instead of joining on `is_current = TRUE`, perform a point-in-time range join: `fact.event_ts >= dim.valid_from AND fact.event_ts < dim.valid_to` to attach the historical surrogate key that was active when the event actually occurred.
+</details>
+
+<details>
+<summary><strong>What is a Conformed Dimension and why does it matter?</strong></summary>
+
+A conformed dimension (like `dim_date` or `dim_product`) has identical keys, column names, and definitions across multiple fact tables (e.g., Sales and Support). It lets analysts safely combine metrics from separate business processes ("drill-across") without mismatched definitions.
+</details>
+
+<details>
+<summary><strong>Why do modern cloud warehouses still use Star Schemas even though storage is cheap?</strong></summary>
+
+Storage is cheap, but <strong>semantic clarity and BI query performance</strong> are priceless. Star schemas prevent fan-out join traps in BI tools (Tableau, Power BI, Looker), keep SQL simple for analysts, and maximize columnar scan efficiency.
+</details>
+
+## Hands-On Exercise
+
+Design an end-to-end FinTech or E-Commerce dimensional model (3 fact tables + 5 dimensions), draw the ER diagram, write the SCD2 SQL, and publish your <strong>Dimensional Modeling Playbook</strong>.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-03" items={["Can declare a fact-table grain and defend Transaction vs. Periodic vs. Accumulating choices.","Can implement and explain SCD Type 1, 2, 3, and late-arriving fact point-in-time joins.","Published an end-to-end dimensional model with ER diagram on timbal.dev."]} />

@@ -1,0 +1,117 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isHome = path === '/' || path === '/index.html';
+const isSql = path.startsWith('/sql-30-days');
+const isPy = path.startsWith('/python-30-days');
+const isDe = path.startsWith('/de-roadmap');
+---
+
+<div class="tb-header">
+  <div class="tb-header-left">
+    <button
+      type="button"
+      id="tbToggleLeft"
+      class="tb-icon-btn tb-desktop-left panel-active"
+      aria-label="Toggle left sidebar"
+      aria-pressed="true"
+      title="Toggle navigation sidebar (Ctrl+B)"
+    >
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M9 3v18" />
+      </svg>
+    </button>
+
+    <a href="/" class="tb-brand">
+      <span class="tb-brand-icon">t.</span>
+      <span>timbal.dev</span>
+      <span class="tb-brand-badge">DE, SQL &amp; Python Hub</span>
+    </a>
+
+    <nav class="tb-top-tabs" aria-label="Primary sections">
+      <a href="/" class:list={['tb-tab', { active: isHome }]}>Home</a>
+      <a href="/sql-30-days/week-1/" class:list={['tb-tab', { active: isSql }]}>30-Day SQL</a>
+      <a href="/python-30-days/part-1/" class:list={['tb-tab', { active: isPy }]}>30-Day Python</a>
+      <a href="/de-roadmap/week-01/" class:list={['tb-tab', { active: isDe }]}>12-Week DE</a>
+    </nav>
+  </div>
+
+  <div class="tb-header-right">
+    <div class="tb-search-wrap">
+      <Search />
+    </div>
+
+    <a href="mailto:hello@timbal.dev?subject=1%3A1%20Data%20Engineering%20Session" class="tb-btn-cta">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </svg>
+      <span>Book 1:1</span>
+    </a>
+
+    <button
+      type="button"
+      id="tbToggleRight"
+      class="tb-icon-btn tb-desktop-right panel-active"
+      aria-label="Toggle right sidebar"
+      aria-pressed="true"
+      title="Toggle On This Page sidebar (Ctrl+Shift+B)"
+    >
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M15 3v18" />
+      </svg>
+    </button>
+
+    <ThemeToggle />
+  </div>
+</div>
+
+<script>
+  const leftBtn = document.getElementById('tbToggleLeft');
+  const rightBtn = document.getElementById('tbToggleRight');
+
+  function applySidebars() {
+    const leftClosed = localStorage.getItem('tb_left_collapsed') === '1';
+    const rightClosed = localStorage.getItem('tb_right_collapsed') === '1';
+
+    document.documentElement.classList.toggle('left-collapsed', leftClosed);
+    document.documentElement.classList.toggle('right-collapsed', rightClosed);
+
+    if (leftBtn) {
+      leftBtn.classList.toggle('panel-active', !leftClosed);
+      leftBtn.setAttribute('aria-pressed', String(!leftClosed));
+    }
+    if (rightBtn) {
+      rightBtn.classList.toggle('panel-active', !rightClosed);
+      rightBtn.setAttribute('aria-pressed', String(!rightClosed));
+    }
+  }
+
+  function toggleLeft() {
+    const next = localStorage.getItem('tb_left_collapsed') !== '1';
+    localStorage.setItem('tb_left_collapsed', next ? '1' : '0');
+    applySidebars();
+  }
+
+  function toggleRight() {
+    const next = localStorage.getItem('tb_right_collapsed') !== '1';
+    localStorage.setItem('tb_right_collapsed', next ? '1' : '0');
+    applySidebars();
+  }
+
+  applySidebars();
+  leftBtn?.addEventListener('click', toggleLeft);
+  rightBtn?.addEventListener('click', toggleRight);
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      if (e.shiftKey) toggleRight();
+      else toggleLeft();
+    }
+  });
+</script>

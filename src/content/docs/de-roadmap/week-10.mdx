@@ -1,0 +1,107 @@
+---
+title: "Week 10 — Spark Structured Streaming"
+description: "Build fault-tolerant Kafka-to-Delta streaming pipelines with event-time watermarks, stateful aggregations, deduplication, and checkpoint recovery."
+sidebar:
+  order: 10
+  label: "W10: Spark Structured Streaming"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Real-time event streams arrive out of order, contain duplicates from network retries, and crash mid-flight. Without watermarks, stateful streaming aggregations accumulate unbounded state in RAM until the cluster OOMs; without checkpoints, restarts reprocess or skip data.
+
+## Under the Hood
+
+- <strong>Micro-Batch vs. Continuous Processing:</strong> Structured Streaming treats a stream as an unbounded append-only table. Default <strong>Micro-Batch</strong> executes small Spark jobs (~100ms–seconds latency) with full exactly-once guarantees. <strong>AvailableNow</strong> trigger processes all pending backlog as incremental micro-batches then shuts down—huge cost saver for near-real-time batch!
+- <strong>Event Time vs. Processing Time:</strong> Always window by <strong>Event Time</strong> (when the user clicked), not Processing Time (when Spark received it), so network delays don't corrupt hourly metrics.
+- <strong>Watermarking:</strong> `withWatermark("event_time", "10 minutes")` tells Spark: "Track the max observed event time; drop state older than `max_event_time - 10 min`." This bounds state-store memory while tolerating late data up to 10 minutes.
+- <strong>Checkpointing &amp; Fault Tolerance:</strong> The checkpoint directory on S3 stores Kafka offsets (write-ahead log) and RocksDB state-store snapshots. On crash/restart, Spark resumes from the exact uncommitted offset—never losing data.
+- <strong>Output Modes:</strong> `append` (only finalized rows past watermark), `update` (only changed aggregate rows), and `complete` (entire result table every batch).
+
+## Production Reference Code
+
+```python title="streaming/kafka_to_delta_stream.py"
+from pyspark.sql import SparkSession, functions as F, types as T
+
+spark = (
+    SparkSession.builder.appName("KafkaToDeltaSilver")
+    .config("spark.sql.streaming.stateStore.providerClass",
+            "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider")
+    .getOrCreate()
+)
+
+schema = T.StructType([
+    T.StructField("event_id", T.StringType()),
+    T.StructField("user_id", T.StringType()),
+    T.StructField("amount", T.DoubleType()),
+    T.StructField("event_ts", T.TimestampType()),
+])
+
+raw_stream = (
+    spark.readStream.format("kafka")
+    .option("kafka.bootstrap.servers", "localhost:9092")
+    .option("subscribe", "orders.events")
+    .option("startingOffsets", "latest")
+    .load()
+)
+
+silver_df = (
+    raw_stream
+    .select(F.from_json(F.col("value").cast("string"), schema).alias("d"))
+    .select("d.*")
+    .withWatermark("event_ts", "10 minutes")
+    .dropDuplicatesWithinWatermark(["event_id"])  # bounded-state dedup
+)
+
+query = (
+    silver_df.writeStream
+    .format("delta")
+    .outputMode("append")
+    .option("checkpointLocation", "s3a://timbal-lake/checkpoints/silver_orders")
+    .trigger(processingTime="30 seconds")  # or trigger(availableNow=True)
+    .toTable("prod.silver.orders_stream")
+)
+```
+
+## Common Pitfalls
+
+- **Unbounded State OOM:** Calling dropDuplicates() or groupBy() without withWatermark() stores every seen key forever until Executors crash. Always pair with withWatermark + RocksDB state store.
+- **Checkpoint Compatibility:** Changing stateful operators or column schemas can break existing checkpoints. Version checkpoint paths when deploying breaking topology changes.
+- **Append Mode + Aggregations:** In Append mode, Spark waits until the watermark passes the window end before emitting rows—so you won't see output until newer events advance the watermark.
+- **Cost Optimization:** If stakeholders only need 15-minute freshness, don't pay for a 24/7 streaming cluster—use trigger(availableNow=True) orchestrated every 15 minutes via Airflow/Databricks Workflows.
+
+## Interview Q&A
+
+<details>
+<summary><strong>Explain how Watermarking works in Spark Structured Streaming.</strong></summary>
+
+A watermark defines a threshold for how late data can arrive (e.g., `10 minutes`). Spark tracks the maximum `event_time` seen so far; any window whose end time falls behind `max_event_time - 10 min` is finalized and evicted from state memory, preventing unbounded state growth.
+</details>
+
+<details>
+<summary><strong>How does Structured Streaming achieve end-to-end fault tolerance?</strong></summary>
+
+It combines (1) a <strong>replayable source</strong> (Kafka offsets), (2) durable <strong>Checkpointing</strong> (offset log + state snapshots on S3), and (3) an <strong>idempotent sink</strong> (Delta Lake/Iceberg transactional commits that ignore duplicate micro-batch IDs on retry).
+</details>
+
+<details>
+<summary><strong>What is trigger(availableNow=True) and when should you use it?</strong></summary>
+
+`availableNow=True` processes all currently available Kafka/S3 data in multiple bounded micro-batches (respecting `maxOffsetsPerTrigger`) and then cleanly stops the cluster. It gives you streaming state/checkpointing semantics at batch compute costs.
+</details>
+
+<details>
+<summary><strong>How do Stream-Static joins differ from Stream-Stream joins?</strong></summary>
+
+<strong>Stream-Static joins</strong> (e.g., streaming clicks joined with `dim_users`) are stateless—no watermark required, and the static table is refreshed each micro-batch. <strong>Stream-Stream joins</strong> buffer both streams in state and require watermarks + event-time range predicates on both sides to evict old unmatched rows.
+</details>
+
+## Hands-On Exercise
+
+Read your Week 9 Kafka topic with Spark Structured Streaming, apply a 10-minute watermark + deduplication, write to a Delta/Iceberg Silver table, kill &amp; restart the job to verify checkpoint recovery, and publish <strong>Real-Time Lakehouse Guide</strong>.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-10" items={["Can explain event time, watermarks, RocksDB state stores, and Append/Update/Complete modes.","Built a Kafka → Spark Structured Streaming → Delta/Iceberg pipeline with checkpoint recovery.","Can justify trigger(availableNow=True) vs. 24/7 streaming for SLA/cost trade-offs."]} />

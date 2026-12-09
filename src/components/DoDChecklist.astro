@@ -1,0 +1,33 @@
+---
+interface Props {
+  id: string;
+  items: string[];
+}
+const { id, items } = Astro.props;
+---
+
+<ul class="timbal-dod not-content" data-dod-group={id}>
+  {items.map((item, idx) => (
+    <li>
+      <label>
+        <input type="checkbox" data-dod-key={`${id}-${idx}`} />
+        <span>{item}</span>
+      </label>
+    </li>
+  ))}
+</ul>
+
+<script>
+  const STORAGE_KEY = 'timbal_dod_v1';
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+  document.querySelectorAll('input[data-dod-key]').forEach((el) => {
+    const input = el as HTMLInputElement;
+    const key = input.dataset.dodKey!;
+    input.checked = Boolean(saved[key]);
+    input.addEventListener('change', () => {
+      saved[key] = input.checked;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    });
+  });
+</script>

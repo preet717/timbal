@@ -1,0 +1,107 @@
+---
+title: "Week 6 — Lakehouse Engineering & Databricks"
+description: "Master Delta Lake vs. Apache Iceberg, ACID transaction logs, Medallion architecture, Liquid Clustering, Unity Catalog, and Photon."
+sidebar:
+  order: 6
+  label: "W6: Lakehouse & Databricks"
+---
+
+import DoDChecklist from '../../../components/DoDChecklist.astro';
+
+## The Problem
+
+Plain Parquet data lakes on S3 lack ACID transactions: concurrent writers corrupt tables, failed jobs leave partial files, and GDPR row deletes require rewriting entire partitions. Open Table Formats solve this by adding a transactional metadata layer over object storage.
+
+## Under the Hood
+
+- <strong>Delta Lake vs. Apache Iceberg Internals:</strong> Both provide Snapshot Isolation (MVCC) over immutable Parquet files. <strong>Delta Lake</strong> stores ordered JSON commits + Parquet checkpoints inside `_delta_log/`. <strong>Apache Iceberg</strong> uses a 3-tier metadata tree: `metadata.json` → <em>Manifest List</em> (snapshot) → <em>Manifest Files</em> (file-level column min/max bounds).
+- <strong>Time Travel &amp; Schema Governance:</strong> Because old Parquet files aren't deleted immediately, you can query historical snapshots (`VERSION AS OF`). Schema Enforcement rejects bad types on write; Schema Evolution (`mergeSchema`) safely adds new columns.
+- <strong>Compaction &amp; Clustering:</strong> `OPTIMIZE` compacts small files into ~1 GB targets. `VACUUM` permanently deletes unreferenced files older than the retention window (default 7 days). <strong>Liquid Clustering</strong> replaces rigid partitioning + Z-Ordering by incrementally clustering data on multiple keys without full table rewrites.
+- <strong>Medallion Architecture:</strong> <strong>Bronze</strong> = raw append-only ingestion with audit metadata; <strong>Silver</strong> = deduplicated, typed, conformed entities; <strong>Gold</strong> = business-level star schemas and feature/KPI aggregates.
+- <strong>Databricks Platform:</strong> <strong>Unity Catalog</strong> provides centralized 3-level namespace (`catalog.schema.table`), row/column security, and automated lineage. <strong>Photon</strong> is a vectorized C++ execution engine replacing JVM stages for 2–8x faster SQL/DataFrame queries.
+
+| Capability | Delta Lake | Apache Iceberg |
+| --- | --- | --- |
+| Metadata Layer | _delta_log/ JSON commits + Parquet checkpoints | metadata.json → Manifest Lists → Manifest Files |
+| Partition Evolution | Liquid Clustering (no partition rewrite) | Hidden Partitioning & in-place Partition Evolution |
+| Deletion Vectors | Deletion Vectors (MoR fast deletes) | Position & Equality Delete files (CoW & MoR) |
+| Engine Ecosystem | Databricks native + Spark, Trino, DuckDB, UniForm | Engine-agnostic (Snowflake, Athena, Spark, Trino, Flink) |
+
+![Medallion Lakehouse Architecture governed by Unity Catalog and Open Table Formats.](/diagrams/week-06.svg)
+
+*Medallion Lakehouse Architecture governed by Unity Catalog and Open Table Formats.*
+
+## Production Reference Code
+
+```sql title="lakehouse/delta_silver_merge.sql"
+-- Create Silver Table with Liquid Clustering (replaces manual Z-ORDER)
+CREATE TABLE IF NOT EXISTS prod.silver.orders (
+    order_id       STRING NOT NULL,
+    customer_id    STRING NOT NULL,
+    order_status   STRING,
+    amount_usd     DECIMAL(12,2),
+    updated_at     TIMESTAMP
+)
+USING DELTA
+CLUSTER BY (customer_id, updated_at)
+TBLPROPERTIES (
+    'delta.enableDeletionVectors' = 'true',
+    'delta.autoOptimize.optimizeWrite' = 'true'
+);
+
+-- Incremental Idempotent MERGE from Bronze
+MERGE INTO prod.silver.orders AS target
+USING (
+    SELECT * FROM prod.bronze.orders_raw
+    WHERE _ingested_at >= CURRENT_TIMESTAMP() - INTERVAL 1 DAY
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1
+) AS src
+ON target.order_id = src.order_id
+WHEN MATCHED AND src.updated_at > target.updated_at THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *;
+
+-- Table Maintenance: Compact small files & purge stale files (> 7 days)
+OPTIMIZE prod.silver.orders;
+VACUUM prod.silver.orders RETAIN 168 HOURS;
+```
+
+## Common Pitfalls
+
+- **VACUUM Danger:** Running VACUUM RETAIN 0 HOURS while long-running readers are active causes FileNotFoundException and destroys Time Travel history. Keep default 168h (7 days).
+- **Over-Partitioning:** Partitioning a 50 GB table by (country, date, hour) creates tiny files that destroy read speed. Don't partition tables under 1 TB—use Liquid Clustering instead.
+- **Copy-on-Write vs MoR:** Frequent small UPDATE/DELETEs on Copy-on-Write tables rewrite entire Parquet files. Enable Deletion Vectors (Delta) or Merge-on-Read (Iceberg).
+- **Bronze Mutability:** Never overwrite Bronze data. Bronze is your replayable source of truth when a Silver transformation bug is discovered weeks later.
+
+## Interview Q&A
+
+<details>
+<summary><strong>How does Delta Lake guarantee ACID transactions on S3, which is an object store?</strong></summary>
+
+Delta uses an ordered, append-only transaction log (`_delta_log/000001.json`) with optimistic concurrency control. Readers see a consistent snapshot by reading the latest committed log entry, while writers use atomic put-if-absent (or coordinator locks on S3) to ensure two concurrent commits never overwrite each other.
+</details>
+
+<details>
+<summary><strong>Why is Liquid Clustering an improvement over traditional Hive Partitioning + Z-Ordering?</strong></summary>
+
+Traditional partitioning locks you into a rigid folder layout and causes small-file skew if cardinality grows; Z-Ordering requires expensive full-partition rewrites. Liquid Clustering incrementally clusters newly added data on multiple columns and lets you change clustering keys without rewriting historical data.
+</details>
+
+<details>
+<summary><strong>What is the difference between Copy-on-Write (CoW) and Merge-on-Read (MoR)?</strong></summary>
+
+<strong>CoW</strong> rewrites the entire Parquet file whenever even 1 row changes—fast reads, slower writes. <strong>MoR</strong> (or Delta Deletion Vectors) writes tiny delta/delete marker files on update—very fast writes/deletes, with slight read-time reconciliation until background compaction runs.
+</details>
+
+<details>
+<summary><strong>What problems does Databricks Unity Catalog solve?</strong></summary>
+
+Unity Catalog replaces fragmented Hive Metastores with a single multi-workspace governance layer: 3-level namespaces (`catalog.schema.table`), fine-grained RBAC + row/column masking, automated column-level lineage, and data discovery.
+</details>
+
+## Hands-On Exercise
+
+Build a Bronze → Silver → Gold pipeline in Databricks Free/Community Edition (or local PySpark + Delta Lake), demonstrate schema evolution, incremental MERGE, time travel, and publish <strong>Lakehouse Internals</strong>.
+
+## Definition of Done
+
+<DoDChecklist id="de-week-06" items={["Can compare Delta Lake and Apache Iceberg internals (transaction logs vs. manifest trees).","Can justify Bronze/Silver/Gold responsibilities and CoW vs. MoR trade-offs.","Built and documented a working Medallion pipeline with OPTIMIZE/VACUUM."]} />
