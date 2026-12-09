@@ -3,5 +3,6 @@ dist/
 .astro/
 .env
 structure.txt
-commands.txtindex_v1.html
+commands.txt
+index_v1.html
 index.html
