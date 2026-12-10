@@ -38,7 +38,7 @@ content/*.js  ──►  views/*.js (pure functions → HTML string)  ──► 
 
 Search engines treat everything after `#` as the same page, so individual lessons are not indexed separately.
 If organic search traffic matters, the natural next step is **one real URL per lesson**. The content layout here is
-already compatible with a static-site generator such as Astro or Eleventy: each `content/**/*.js` file maps to one
+already compatible with a static-site generator such as Eleventy: each `content/**/*.js` file maps to one
 page, and the view functions can become templates.
 
 ## Optional later upgrades

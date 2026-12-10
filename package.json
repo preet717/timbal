@@ -5,7 +5,7 @@
   "type": "module",
   "description": "timbal.dev — Data Engineering, SQL & Python mastery hub (static site, no build step).",
   "scripts": {
-    "start": "python3 -m http.server 8000",
+    "start": "node scripts/serve.mjs",
     "validate": "node scripts/validate-content.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "test": "npm run validate && npm run smoke",
