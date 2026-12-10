@@ -1,0 +1,11 @@
+/* Mobile Sidebar Backdrop */
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 75;
+}
+.drawer-backdrop.open {
+  display: block;
+}

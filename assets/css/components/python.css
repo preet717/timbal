@@ -1,0 +1,76 @@
+/* 30-Day Python Mastery content */
+.py-p {
+  margin: 0.65rem 0;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+.py-list {
+  margin: 0.6rem 0;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.91rem;
+}
+.py-h4 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+.py-sec-num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--amber);
+  background: var(--amber-soft);
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+.py-divider {
+  margin: 2rem 0 0.5rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--amber);
+  background: var(--amber-soft);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-weight: 700;
+}
+.py-day-section h3.sub-heading {
+  margin-top: 1.6rem;
+}
+.py-check-list {
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1.5rem;
+  font-size: 0.88rem;
+}
+.py-check {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.py-check input {
+  accent-color: var(--green);
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.py-check input:checked + span {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.py-drawer .code-block:first-child {
+  margin-top: 0.4rem;
+}
+@media (max-width: 920px) {
+  .py-check-list {
+    grid-template-columns: 1fr;
+  }
+}

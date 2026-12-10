@@ -1,49 +1,72 @@
-# Starlight Starter Kit: Basics
+# timbal.dev
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Data Engineering, SQL & Python mastery hub — a 12-week roadmap, 30-day PostgreSQL course, 30-day Python course,
+interview Q&A bank, study timetable and job-search tracker.
 
-```
-npm create astro@latest -- --template starlight
-```
+A **static site with no build step**: plain HTML, CSS and ES modules, deployed by GitHub Pages straight from this repository.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Quick start
 
-## 🚀 Project Structure
-
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```bash
+npm install        # one-time (only installs Prettier for formatting)
+npm start          # → http://localhost:8000   (any static server works)
+npm run check      # formatting + content validation + render test of every page
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+> Open the site through a server (above), not by double-clicking `index.html`: browsers block ES modules on `file://`.
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+## Project layout
 
-Static assets, like favicons, can be placed in the `public/` directory.
+```
+timbal.dev/
+├── index.html              Page shell (top bar, sidebar, content slot, search dialog)
+├── 404.html                Friendly "not found" page for GitHub Pages
+├── CNAME  robots.txt  sitemap.xml  manifest.webmanifest  .nojekyll
+│
+├── content/                ← EVERYTHING YOU WRITE LIVES HERE (no app code)
+│   ├── site.config.js        Name, contact, social links, booking + newsletter switches
+│   ├── navigation.js         Sidebar group titles, home-page phases
+│   ├── index.js              Registry: lists every lesson file
+│   ├── de-roadmap/           week-01.js … week-12.js
+│   ├── sql-mastery/          week-1.js … week-4.js
+│   ├── python-mastery/       part-1.js … part-4.js
+│   └── career/               timetable.js, jobs.js
+│
+├── assets/
+│   ├── css/                  main.css (entry) → tokens, base, layout/, components/
+│   ├── js/
+│   │   ├── main.js             Entry point
+│   │   ├── core/               state, storage, router, declarative actions
+│   │   ├── views/              One file per page type → returns HTML
+│   │   ├── components/         Sidebar, TOC, search, top bar, footer, toast…
+│   │   └── lib/                DOM helpers, syntax highlighter
+│   ├── fonts/                Self-hosted Inter + JetBrains Mono (OFL)
+│   └── img/                  Favicon, app icons, social-share image
+│
+├── scripts/                validate-content.mjs, smoke-test.mjs
+├── docs/                   ARCHITECTURE.md, ADDING-CONTENT.md
+└── .github/                CI workflow, PR template
+```
 
-## 🧞 Commands
+## Everyday tasks
 
-All commands are run from the root of the project, from a terminal:
+| I want to…                        | Do this                                                 |
+| --------------------------------- | ------------------------------------------------------- |
+| Fix a typo / improve a lesson     | Edit the file in `content/…`, commit, push              |
+| Add a lesson, week or course part | See [docs/ADDING-CONTENT.md](docs/ADDING-CONTENT.md)    |
+| Change colours, spacing, fonts    | Edit `assets/css/tokens.css`                            |
+| Turn on the "Book 1:1" button     | Set `booking.url` in `content/site.config.js`           |
+| Turn on newsletter signup         | Set `newsletter.formAction` in `content/site.config.js` |
+| Add footer social links           | Fill `social.*` in `content/site.config.js`             |
+| Understand how it works           | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)            |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Deployment
 
-## 👀 Want to learn more?
+GitHub Pages deploys from the branch, exactly as before: **Settings → Pages → Deploy from a branch → `main` / (root)**.
+The custom domain comes from the `CNAME` file. The `.nojekyll` file stops GitHub from running Jekyll over the site.
+The CI workflow (`.github/workflows/ci.yml`) only checks quality; it does not change how the site is published.
 
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+## Visitor data
+
+Progress, theme, job-tracker entries and checklist ticks are stored in the visitor's own browser (`localStorage`).
+Nothing is sent to a server, and there are no third-party requests (fonts are self-hosted).

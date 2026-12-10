@@ -1,0 +1,49 @@
+timbal.dev/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml                  # Official Astro -> GitHub Pages CI/CD
+├── astro.config.mjs                    # Site URL, sidebar, theme, head/OG tags
+├── package.json
+├── package-lock.json                   # Required by withastro/action to detect npm
+├── tsconfig.json
+├── public/
+│   ├── CNAME                           # Single line: timbal.dev
+│   ├── favicon.svg                     # Brand icon (extracted from inline SVG)
+│   ├── og-cover.png                    # 1200x630 LinkedIn/X social preview card
+│   ├── robots.txt
+│   └── diagrams/                       # Extracted SVG architecture diagrams
+│       ├── week-01.svg
+│       ├── week-03.svg
+│       └── ...
+├── scripts/
+│   └── migrate.mjs                     # One-time extractor: old index.html -> .mdx
+└── src/
+    ├── content.config.ts               # Astro 5+ Starlight content loader & schema
+    ├── styles/
+    │   └── custom.css                  # Your Indigo/Cyan tokens + Inter & JetBrains Mono
+    ├── components/                     # Reusable interactive islands
+    │   ├── ProblemDrawer.astro         # Collapsible Setup / Solution / Expected Output
+    │   ├── DoDChecklist.astro          # localStorage Definition-of-Done tracker
+    │   └── NewsletterBox.astro         # Newsletter signup + 1:1 CTA block
+    └── content/
+        └── docs/
+            ├── index.mdx               # Splash landing page (Hero + Track cards)
+            ├── sql-30-days/            # /sql-30-days/...
+            │   ├── week-1.mdx
+            │   ├── week-2.mdx
+            │   ├── week-3.mdx
+            │   └── week-4.mdx
+            ├── python-30-days/         # /python-30-days/...
+            │   ├── part-1.mdx
+            │   ├── part-2.mdx
+            │   ├── part-3.mdx
+            │   └── part-4.mdx
+            ├── de-roadmap/             # /de-roadmap/...
+            │   ├── week-01.mdx
+            │   ├── ...
+            │   └── week-12.mdx
+            ├── career/
+            │   ├── timetable.mdx
+            │   └── job-search-os.mdx
+            └── interview-corner/
+                └── index.mdx

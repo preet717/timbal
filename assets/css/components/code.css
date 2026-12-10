@@ -1,0 +1,84 @@
+/* Code Blocks */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin: 1.1rem 0;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.9rem;
+  background: var(--code-header);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+.copy-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  padding: 0.22rem 0.6rem;
+  border-radius: 5px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.copy-btn:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: #fff;
+}
+.copy-btn.copied {
+  background: #059669;
+  border-color: #059669;
+  color: #fff;
+}
+.code-block pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+}
+/* Lightweight syntax coloring */
+.tok-kw {
+  color: #c084fc;
+  font-weight: 600;
+}
+.tok-str {
+  color: #86efac;
+}
+.tok-com {
+  color: #64748b;
+  font-style: italic;
+}
+.tok-num {
+  color: #fbbf24;
+}
+.tok-fn {
+  color: #38bdf8;
+}
+
+/* Architecture Diagram Box */
+.diagram-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  margin: 1.15rem 0;
+  overflow-x: auto;
+}
+.diagram-caption {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 0.65rem;
+}
+.diagram-box svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}

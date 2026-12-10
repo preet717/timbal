@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Collapsible Desktop Sidebars
+   ========================================================================== */
+.main-content {
+  transition:
+    margin-left 0.22s ease,
+    margin-right 0.22s ease;
+}
+.sidebar {
+  transition:
+    transform 0.22s ease,
+    opacity 0.22s ease,
+    visibility 0.22s ease;
+}
+.toc-sidebar {
+  transition:
+    transform 0.22s ease,
+    opacity 0.22s ease,
+    visibility 0.22s ease;
+}
+.icon-btn.panel-active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+
+@media (min-width: 921px) {
+  body.left-collapsed .sidebar {
+    transform: translateX(-100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body.left-collapsed .main-content {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 1201px) {
+  body.right-collapsed .toc-sidebar {
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body.right-collapsed .main-content {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .toggle-right-btn {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .toggle-left-btn {
+    display: none;
+  }
+}

@@ -1,0 +1,109 @@
+/* SQL Mastery Day Pills & Collapsible Problem Drawers */
+.day-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  margin: 1rem 0 1.5rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  position: sticky;
+  top: calc(var(--topbar-h) + 8px);
+  z-index: 40;
+  box-shadow: var(--shadow-sm);
+}
+.day-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.day-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.sql-day-section,
+.py-day-section {
+  border-top: 2px solid var(--border);
+  padding-top: 1.5rem;
+  margin-top: 2.25rem;
+  scroll-margin-top: calc(var(--topbar-h) + 74px);
+}
+.sql-day-header,
+.py-day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.problem-box {
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, var(--border));
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  margin: 1.15rem 0;
+}
+.problem-box-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-bottom: 0.45rem;
+}
+.drawer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0.5rem;
+}
+.drawer-toggle-btn {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.14s ease;
+}
+.drawer-toggle-btn:hover,
+.drawer-toggle-btn.open {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.drawer-panel {
+  display: none;
+  margin-top: 0.65rem;
+}
+.drawer-panel.open {
+  display: block;
+}
+.mistakes-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1.5rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+@media (max-width: 920px) {
+  .day-pills {
+    position: static;
+  }
+  .mistakes-list {
+    grid-template-columns: 1fr;
+  }
+}

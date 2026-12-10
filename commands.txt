@@ -1,0 +1,15 @@
+# 1. Create a safe refactor branch in your existing repo
+git checkout -b refactor/astro-starlight
+Copy-Item index.html legacy-index.html
+
+# 2. Scaffold Starlight into a temp folder and move files into repo root
+npm create astro@latest -- --template starlight temp-site
+Move-Item temp-site\* . -Force
+Remove-Item temp-site -Recurse -Force
+
+# 3. Install dependencies + self-hosted Inter & JetBrains Mono fonts
+npm install
+npm install @fontsource/inter @fontsource/jetbrains-mono
+
+# 4. Create the custom domain file so GitHub Pages preserves timbal.dev
+Set-Content -Path public\CNAME -Value "timbal.dev" -NoNewline

@@ -1,0 +1,73 @@
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .toc-sidebar {
+    display: none;
+  }
+  .main-content {
+    margin-right: 0;
+    padding: 1.75rem 1.75rem 3.5rem;
+  }
+}
+@media (max-width: 920px) {
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .top-tabs {
+    display: none;
+  }
+  .search-trigger {
+    min-width: auto;
+    padding: 0.42rem 0.6rem;
+  }
+  .search-trigger .search-text,
+  .search-kbd {
+    display: none;
+  }
+  .sidebar {
+    transform: translateX(-100%);
+    left: 0;
+    width: 285px;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+  .main-content {
+    margin-left: 0;
+    padding: 1.35rem 1rem 3rem;
+  }
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .pager {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Top bar: keep every tab visible on mid-width screens (the badge is the first thing to give way). */
+@media (max-width: 1560px) {
+  .brand-badge {
+    display: none;
+  }
+  .search-trigger {
+    min-width: 150px;
+  }
+}
+@media (max-width: 1400px) {
+  .search-trigger .search-text,
+  .search-kbd {
+    display: none;
+  }
+  .search-trigger {
+    min-width: auto;
+  }
+}
+
+/* Between mobile and desktop the sidebar is always visible, so the tab strip can go. */
+@media (max-width: 1060px) {
+  .top-tabs {
+    display: none;
+  }
+}

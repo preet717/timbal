@@ -1,0 +1,26 @@
+/* Elements that navigate are real <a> links (keyboard, middle-click, copy link) styled like the buttons/cards they replaced. */
+a.card-clickable,
+a.pager-btn,
+a.nav-item,
+a.top-tab {
+  text-decoration: none;
+}
+a.card-clickable {
+  display: block;
+  color: inherit;
+}
+a.pager-btn {
+  display: block;
+}
+a.nav-item:hover,
+a.top-tab:hover,
+a.card-clickable:hover,
+a.pager-btn:hover {
+  text-decoration: none;
+}
+a.top-tab {
+  display: inline-block;
+}
+.toc-link {
+  text-decoration: none;
+}

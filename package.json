@@ -1,19 +1,22 @@
 {
-  "name": "temp-site",
+  "name": "timbal-dev",
+  "version": "2.0.0",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
+  "description": "timbal.dev — Data Engineering, SQL & Python mastery hub (static site, no build step).",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "start": "python3 -m http.server 8000",
+    "validate": "node scripts/validate-content.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "test": "npm run validate && npm run smoke",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm test"
   },
-  "dependencies": {
-    "@astrojs/starlight": "^0.43.2",
-    "@fontsource/inter": "^5.3.1",
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "astro": "^7.3.6",
-    "sharp": "^0.35.3"
+  "devDependencies": {
+    "prettier": "^3.3.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

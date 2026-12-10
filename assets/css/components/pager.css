@@ -1,0 +1,35 @@
+/* Prev / Next Week Navigation */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.pager-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  color: var(--text);
+  transition: border-color 0.15s ease;
+}
+.pager-btn:hover {
+  border-color: var(--accent);
+}
+.pager-btn.next {
+  text-align: right;
+}
+.pager-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+.pager-title {
+  font-weight: 650;
+  font-size: 0.93rem;
+  color: var(--accent);
+}

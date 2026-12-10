@@ -1,0 +1,162 @@
+/* ==========================================================================
+   TYPOGRAPHY, CARDS, BADGES & COMPONENTS
+   ========================================================================== */
+.hero-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent-strong) 14%, var(--surface)),
+    var(--surface)
+  );
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin-bottom: 1.75rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  background: var(--cyan-soft);
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.9rem;
+}
+h1.page-title {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.page-subtitle {
+  margin: 0 0 1.25rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  max-width: 72ch;
+}
+h2.section-heading {
+  margin: 2.25rem 0 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.32rem;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  scroll-margin-top: calc(var(--topbar-h) + 18px);
+}
+.sec-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+h3.sub-heading {
+  margin: 1.35rem 0 0.55rem;
+  font-size: 1.04rem;
+  color: var(--text);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+.card-clickable {
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease;
+  cursor: pointer;
+}
+.card-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.95rem 1.15rem;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  margin: 1rem 0;
+  font-size: 0.93rem;
+}
+.callout.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.callout.tip {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+.callout-title {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  display: block;
+  color: var(--text);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.badge.indigo {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+}
+.badge.green {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: transparent;
+}
+.badge.amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: transparent;
+}
+.badge.cyan {
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  border-color: transparent;
+}
+.badge.rose {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border-color: transparent;
+}

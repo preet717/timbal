@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Timbal.dev — Data Engineering, SQL &amp; Python Mastery Hub</title>
+    <meta
+      name="description"
+      content="Production-grade 12-week Data Engineering roadmap, 30-Day PostgreSQL 14+ SQL Mastery and 30-Day Python for Data Engineering study notes, interview guides, timetable, and job search OS."
+    />
+    <link rel="canonical" href="https://timbal.dev/" />
+    <meta name="theme-color" content="#0b0e14" />
+    <meta name="color-scheme" content="dark light" />
+
+    <!-- Social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="timbal.dev" />
+    <meta property="og:title" content="Timbal.dev — Data Engineering, SQL &amp; Python Mastery Hub" />
+    <meta
+      property="og:description"
+      content="12-week Data Engineering roadmap, 30-Day SQL and Python mastery, interview Q&amp;As and a job-search tracker."
+    />
+    <meta property="og:url" content="https://timbal.dev/" />
+    <meta property="og:image" content="https://timbal.dev/assets/img/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Icons / PWA -->
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "timbal.dev",
+        "url": "https://timbal.dev/",
+        "description": "Data Engineering, SQL & Python study hub"
+      }
+    </script>
+
+    <script src="assets/js/theme-init.js"></script>
+    <link
+      rel="preload"
+      href="assets/fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <script type="module" src="assets/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contentArea">Skip to content</a>
+    <noscript
+      ><p class="noscript">timbal.dev needs JavaScript enabled to display the study notes.</p></noscript
+    >
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="sidebar"
+        >
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn toggle-left-btn panel-active"
+          id="toggleLeftSidebarBtn"
+          aria-label="Toggle left sidebar"
+          aria-pressed="true"
+          title="Toggle navigation sidebar (Ctrl+B)"
+        >
+          <svg
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M9 3v18" />
+          </svg>
+        </button>
+        <a href="#home" class="brand" data-action="navigate" data-view="home">
+          <span class="brand-icon" aria-hidden="true">t.</span>
+          <span>timbal.dev</span>
+          <span class="brand-badge">DE, SQL &amp; Python Hub</span>
+        </a>
+        <nav class="top-tabs" aria-label="Primary sections">
+          <a class="top-tab" data-tab="home" href="#home" data-action="navigate" data-view="home">Home</a>
+          <a class="top-tab" data-tab="sql" href="#sql-week-1" data-action="navigate" data-view="sql-week-1"
+            >30-Day SQL</a
+          >
+          <a class="top-tab" data-tab="python" href="#py-part-1" data-action="navigate" data-view="py-part-1"
+            >30-Day Python</a
+          >
+          <a class="top-tab" data-tab="notes" href="#week-1" data-action="navigate" data-view="week-1"
+            >12-Week DE</a
+          >
+          <a
+            class="top-tab"
+            data-tab="timetable"
+            href="#timetable"
+            data-action="navigate"
+            data-view="timetable"
+            >Timetable &amp; Job OS</a
+          >
+          <a
+            class="top-tab"
+            data-tab="interview-hub"
+            href="#interview-hub"
+            data-action="navigate"
+            data-view="interview-hub"
+            >Interview Corner</a
+          >
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="search-trigger" id="openSearchBtn" aria-label="Search documentation">
+          <svg
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span class="search-text">Search DE weeks, SQL &amp; Python days...</span>
+          <span class="search-kbd">Ctrl K</span>
+        </button>
+        <a class="btn-cta" id="bookingLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <svg
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <span class="book-label">Book 1:1</span>
+        </a>
+        <button
+          type="button"
+          class="icon-btn toggle-right-btn panel-active"
+          id="toggleRightSidebarBtn"
+          aria-label="Toggle right sidebar"
+          aria-pressed="true"
+          title="Toggle On This Page sidebar (Ctrl+Shift+B)"
+        >
+          <svg
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M15 3v18" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggleBtn"
+          aria-label="Toggle dark/light theme"
+          title="Toggle theme"
+        >
+          <svg
+            id="themeIconSun"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            />
+          </svg>
+          <svg
+            id="themeIconMoon"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            style="display: none"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Course navigation"></nav>
+
+      <main class="main-content" id="main">
+        <div id="contentArea"></div>
+        <footer class="site-footer" id="siteFooter"></footer>
+      </main>
+
+      <aside class="toc-sidebar" id="tocSidebar" aria-label="On this page">
+        <div class="toc-title">On This Page</div>
+        <ul class="toc-list" id="tocList"></ul>
+
+        <div class="toc-widget">
+          <h4>Overall Progress</h4>
+          <p id="tocProgressText">0 milestones completed</p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="tocProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="toc-widget" id="tocNewsletter" hidden>
+          <h4>Weekly Dispatch</h4>
+          <p>Architecture deep-dives &amp; SQL/Spark interview drills every Sunday.</p>
+          <button
+            type="button"
+            class="btn-secondary"
+            style="width: 100%; justify-content: center"
+            data-action="scroll-newsletter"
+          >
+            Subscribe Free
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Global search (Ctrl/⌘ + K) -->
+    <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Global search">
+      <div class="modal">
+        <div class="modal-header">
+          <svg
+            width="18"
+            height="18"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            class="search-input-lg"
+            id="searchInput"
+            placeholder="Search SQL Day 0-30 (NULL, LAG, Recursive), Python Day 1-30 (Counter, pandas, ETL) or DE Weeks 1-12..."
+            autocomplete="off"
+            aria-label="Search"
+          />
+          <button type="button" class="icon-btn" data-action="close-search" aria-label="Close search">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body" id="searchResults">
+          <p id="searchHint" style="color: var(--text-muted); font-size: 0.86rem; margin: 0"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

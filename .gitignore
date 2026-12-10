@@ -1,8 +1,5 @@
 node_modules/
-dist/
-.astro/
-.env
-structure.txt
-commands.txt
-index_v1.html
-index.html
+.DS_Store
+*.log
+.vscode/
+.idea/
